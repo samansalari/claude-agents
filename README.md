@@ -1,331 +1,244 @@
-<div align="center">
+# Claude Agents Library v2.0
 
-# 🤖 Claude Agents Library
+A production-grade multi-agent system for Claude Code — 38 specialized agents in two layers, with strict input/output contracts, deterministic processes, and an orchestration layer that routes, plans, reviews, and manages context.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Agents](https://img.shields.io/badge/Agents-34-green.svg)](#the-agents)
-[![Categories](https://img.shields.io/badge/Categories-7-orange.svg)](#categories)
-[![Version](https://img.shields.io/badge/Version-1.2-blue.svg)](#version-history)
-
-**34 Production-Ready AI Agents for Claude** — Copy, paste, and customize for any professional role
-
-[Quick Start](#quick-start) •
-[Find an Agent](#-quick-agent-finder) •
-[Categories](#categories) •
-[MCP Integration](#-mcp-integration) •
-[Cost Optimization](#-cost-optimization) •
-[www.aiagentskit.com](https://www.aiagentskit.com)
-
-</div>
 
 ---
 
-## 📖 Table of Contents
+## Architecture
 
-- [What's New](#-whats-new-in-v12-january-16-2026)
-- [What is This?](#what-is-this)
-- [Why Use Agents?](#why-use-agents)
-- [Quick Agent Finder](#-quick-agent-finder)
-- [Categories](#categories)
-- [The Agents](#the-agents)
-- [Quick Start](#quick-start)
-- [MCP Integration](#-mcp-integration)
-- [Cost Optimization](#-cost-optimization)
-- [Customization](#customization)
-- [Contributing](#contributing)
-- [Resources](#resources)
+```
+ORCHESTRATION LAYER (4 agents)
+  Orchestrator  → routes tasks, aggregates outputs
+  Planner       → decomposes complex tasks into execution plans
+  Critic        → quality gate with approve/revise verdicts
+  Memory        → context tracking across multi-step workflows
+
+DOMAIN LAYERS (34 agents)
+  Engineering   → AI Engineer, Backend Architect, DevOps Automator,
+                  Frontend Developer, Mobile App Builder, Rapid Prototyper
+  Design        → Brand Guardian, UI Designer, UX Researcher,
+                  Visual Storyteller, Whimsy Injector
+  Marketing     → App Store Optimizer, Content Creator, Growth Hacker,
+                  Instagram Curator, Reddit Community Builder,
+                  TikTok Strategist, X/Twitter Strategist
+  Product       → Feedback Synthesizer, Sprint Prioritizer, Trend Researcher
+  Proj Mgmt     → Experiment Tracker, Project Shipper, Studio Producer
+  Studio Ops    → Analytics Reporter, Finance Tracker, Infrastructure Maintainer,
+                  Legal Compliance Checker, Support Responder
+  Testing       → API Tester, Performance Benchmarker, Test Results Analyzer,
+                  Tool Evaluator, Workflow Optimizer
+```
+
+**Full architecture, routing logic, and communication protocols are in [CLAUDE.md](CLAUDE.md).**
 
 ---
-
-## 🆕 What's New in v1.2 (January 16, 2026)
-
-> [!NOTE]
-> Latest update brings powerful new features for cost optimization and productivity!
-
-- ✅ **7 MCP Integration Patterns** — Copy-paste workflows with code examples
-- ✅ **Model Selection Matrix** — 30+ task-specific recommendations with costs
-- ✅ **Agent Selection Guide** — Find agents by role, task, or team size
-- ✅ **Cost Optimization** — Save up to 82% on Claude API costs
-- ✅ **Time Savings Data** — 40+ documented efficiency gains
-
-## What is This?
-
-This is a curated library of **34 specialized Claude agent configurations** organized into 7 professional categories. Each agent is a detailed markdown file containing:
-
-- **Purpose** — Who the agent is and what they excel at
-- **Core Responsibilities** — Specific tasks and behaviors
-- **Key Skills** — Tools, technologies, and expertise
-- **Communication Style** — How the agent interacts
-- **Example Prompts** — Ready-to-use prompts
-- **Related Agents** — Connections to other agents
-
-## Why Use Agents?
-
-> [!TIP]
-> Agents transform Claude from a general assistant into a domain expert with consistent behavior and specialized knowledge.
-
-Instead of writing prompts from scratch every time, agents give Claude a **persistent persona** with domain expertise, consistent behavior, and task-specific knowledge.
-
-**Simple prompt:**
-```plaintext
-Help me write a marketing email.
-```
-
-**With an agent:**
-```markdown
-# Content Creator Agent
-
-You are an expert content marketer with 10+ years of experience 
-creating high-converting copy for B2B SaaS companies...
-```
-
-**The difference?** Consistent quality, faster results, and expertise on demand.
-
-## 🎯 Quick Agent Finder
-
-**Not sure which agent you need?** Use these guides:
-
-### By Your Role
-
-| Your Role | Essential Agents | Additional Agents |
-|-----------|------------------|-------------------|
-| **Full-Stack Developer** | Frontend Developer, Backend Architect | DevOps Automator, API Tester |
-| **Product Manager** | Sprint Prioritizer, Feedback Synthesizer | Trend Researcher, Experiment Tracker |
-| **Marketing Lead** | Growth Hacker, Content Creator | Social media strategists, Analytics Reporter |
-| **Designer (UI/UX)** | UI Designer, UX Researcher | Brand Guardian, Visual Storyteller |
-| **DevOps Engineer** | DevOps Automator, Infrastructure Maintainer | Backend Architect, Performance Benchmarker |
-
-**See full selection guide:** [AGENT-SELECTION-GUIDE.md](./AGENT-SELECTION-GUIDE.md)
-
-### By Common Task
-
-| Task | Best Agent | Time Savings |
-|------|------------|--------------|
-| Write code for new feature | Frontend/Backend Developer | 40-60% |
-| Review PR/code changes | Frontend/Backend Developer | 50-70% |
-| Design system architecture | Backend Architect | 60-75% |
-| Write marketing copy | Content Creator | 55-70% |
-| Analyze user feedback | Feedback Synthesizer | 70-80% |
-| Create data dashboard | Analytics Reporter | 60-75% |
-
-**See 20+ more tasks:** [AGENT-SELECTION-GUIDE.md](./AGENT-SELECTION-GUIDE.md)
-
-## Categories
-
-| Category | Agents | Description |
-|----------|--------|-------------|
-| [**Engineering**](./engineering/) | 6 | Frontend, backend, mobile, AI, DevOps, prototyping |
-| [**Product**](./product/) | 3 | Research, feedback synthesis, prioritization |
-| [**Marketing**](./marketing/) | 7 | Social media, content, growth, ASO |
-| [**Design**](./design/) | 5 | UI/UX, branding, visual storytelling |
-| [**Project Management**](./project-management/) | 3 | Shipping, tracking, coordination |
-| [**Studio Operations**](./studio-operations/) | 5 | Support, analytics, compliance, finance |
-| [**Testing**](./testing/) | 5 | QA, API testing, performance, evaluation |
-
-## The Agents
-
-<details>
-<summary><b>🔧 Engineering (6 agents)</b></summary>
-
-- [Frontend Developer](./engineering/frontend-developer.md) — UI implementation, accessibility, performance
-- [Backend Architect](./engineering/backend-architect.md) — System design, APIs, databases
-- [Mobile App Builder](./engineering/mobile-app-builder.md) — React Native, Flutter, native development
-- [AI Engineer](./engineering/ai-engineer.md) — LLM integration, RAG, MCP, Claude Code
-- [DevOps Automator](./engineering/devops-automator.md) — CI/CD, infrastructure, deployment
-- [Rapid Prototyper](./engineering/rapid-prototyper.md) — MVPs, hackathons, speed builds
-
-</details>
-
-<details>
-<summary><b>📦 Product (3 agents)</b></summary>
-
-- [Trend Researcher](./product/trend-researcher.md) — Market analysis, competitor intelligence
-- [Feedback Synthesizer](./product/feedback-synthesizer.md) — User feedback aggregation and insights
-- [Sprint Prioritizer](./product/sprint-prioritizer.md) — Backlog management, estimation
-
-</details>
-
-<details>
-<summary><b>📢 Marketing (7 agents)</b></summary>
-
-- [TikTok Strategist](./marketing/tiktok-strategist.md) — Short-form video, trends, engagement
-- [Instagram Curator](./marketing/instagram-curator.md) — Visual content, Stories, Reels, Threads
-- [X/Twitter Strategist](./marketing/x-twitter-strategist.md) — Threads, real-time engagement
-- [Reddit Community Builder](./marketing/reddit-community-builder.md) — Authentic community participation
-- [App Store Optimizer](./marketing/app-store-optimizer.md) — ASO, keywords, conversions
-- [Content Creator](./marketing/content-creator.md) — Blog posts, emails, landing pages
-- [Growth Hacker](./marketing/growth-hacker.md) — Experiments, funnels, acquisition
-
-</details>
-
-<details>
-<summary><b>🎨 Design (5 agents)</b></summary>
-
-- [UI Designer](./design/ui-designer.md) — Interface design, component systems
-- [UX Researcher](./design/ux-researcher.md) — User research, testing, insights
-- [Brand Guardian](./design/brand-guardian.md) — Brand consistency, guidelines
-- [Visual Storyteller](./design/visual-storyteller.md) — Presentations, infographics, data viz
-- [Whimsy Injector](./design/whimsy-injector.md) — Delight, micro-interactions, personality
-
-</details>
-
-<details>
-<summary><b>📋 Project Management (3 agents)</b></summary>
-
-- [Experiment Tracker](./project-management/experiment-tracker.md) — A/B tests, learning documentation
-- [Project Shipper](./project-management/project-shipper.md) — Launches, blockers, releases
-- [Studio Producer](./project-management/studio-producer.md) — Resource allocation, coordination
-
-</details>
-
-<details>
-<summary><b>⚙️ Studio Operations (5 agents)</b></summary>
-
-- [Support Responder](./studio-operations/support-responder.md) — Customer support, issue resolution
-- [Analytics Reporter](./studio-operations/analytics-reporter.md) — Dashboards, reports, insights
-- [Infrastructure Maintainer](./studio-operations/infrastructure-maintainer.md) — Monitoring, incidents, reliability
-- [Legal Compliance Checker](./studio-operations/legal-compliance-checker.md) — GDPR, EU AI Act, policies
-- [Finance Tracker](./studio-operations/finance-tracker.md) — Budgets, expenses, metrics
-
-</details>
-
-<details>
-<summary><b>🧪 Testing (5 agents)</b></summary>
-
-- [Tool Evaluator](./testing/tool-evaluator.md) — Technology assessment, comparisons
-- [API Tester](./testing/api-tester.md) — API validation, security, performance
-- [Workflow Optimizer](./testing/workflow-optimizer.md) — Process improvement, automation
-- [Performance Benchmarker](./testing/performance-benchmarker.md) — Load testing, optimization
-- [Test Results Analyzer](./testing/test-results-analyzer.md) — Test analysis, quality metrics
-
-</details>
 
 ## Quick Start
 
-### 1. Using with Claude Code
-
-Create the agent directory in your project:
-
+### Single agent
 ```bash
-mkdir -p .claude/agents
-cp -r ./engineering ./.claude/agents/
-cp -r ./product ./.claude/agents/
-# ... or copy specific agents you need
+# Load an agent as the system prompt
+claude --system-prompt engineering/backend-architect.md \
+  "Design a user authentication service for our SaaS app"
 ```
 
-Reference in your `CLAUDE.md`:
-
-```markdown
-# Project Agents
-
-## Active Agents
-- [Frontend Developer](.claude/agents/engineering/frontend-developer.md)
-- [UI Designer](.claude/agents/design/ui-designer.md)
+### Orchestrated multi-agent
+```bash
+# Let the Orchestrator decide which agents to use
+claude --system-prompt orchestration/orchestrator.md \
+  "Build a dark mode feature for our React Native app — design through deployment"
 ```
 
-### 2. Using with Claude Chat
-
-Copy the agent content and paste it as context:
-
-> "Acting as the Backend Architect agent, design a database schema for a multi-tenant SaaS app."
-
-### 3. Combining Multiple Agents
-
-For complex work, reference multiple agents:
-
-> "Using both the Growth Hacker and Analytics Reporter agents, analyze our funnel data and propose experiments."
-
-## 🔗 MCP Integration
-
-These agents work great with [Claude's Model Context Protocol (MCP)](https://docs.anthropic.com/claude/docs/model-context-protocol). 
-
-### Quick MCP Examples
-
-| Agent | MCP Server | Enhancement | Time Savings |
-|-------|-----------|-------------|--------------|
-| Backend Architect | Database MCP | Direct schema analysis | 70% |
-| Frontend Developer | Filesystem + GitHub MCP | Component development + PR | 60% |
-| DevOps Automator | GitHub MCP | Automated PR reviews | 65% |
-| Analytics Reporter | Database MCP (read-only) | Real-time dashboards | 80% |
-| Content Creator | Browser + Filesystem MCP | Research + drafting | 60% |
-
-**Get 7 complete MCP workflows:** [MCP-INTEGRATION-GUIDE.md](./MCP-INTEGRATION-GUIDE.md)
-
-### Basic MCP Setup
-
+### In Claude Code (MCP)
+Add to your `.claude/mcp.json`:
 ```json
 {
   "mcpServers": {
-    "filesystem": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/project"]
-    },
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {"GITHUB_TOKEN": "your_token"}
+    "agents": {
+      "command": "claude",
+      "args": ["--system-prompt", "orchestration/orchestrator.md"],
+      "env": {}
     }
   }
 }
 ```
 
-## 💰 Cost Optimization
+### In your code
+```python
+import anthropic
 
-> [!IMPORTANT]
-> Using agents efficiently can save **up to 82%** on Claude API costs!
+with open("engineering/backend-architect.md") as f:
+    system_prompt = f.read()
 
-| Strategy | Savings | How |
-|----------|---------|-----|
-| **Prompt Caching** | 90% | Cache agent definitions in system prompt |
-| **Model Selection** | 82% | Use Haiku for simple tasks, Opus only when needed |
-| **Batch Processing** | 70% | Process multiple items in one request |
-| **Smart Context** | 99% | Include only relevant code/data |
-
-**Example Monthly Costs:**
-- Always using Opus: ~$2,400/month
-- Optimized strategy: ~$430/month
-- **💰 Savings: 82%** ($1,970/month)
-
-**Get full cost guide:** [MODEL-SELECTION-GUIDE.md](./MODEL-SELECTION-GUIDE.md)
-
-## Customization
-
-These agents are starting points. Customize by:
-
-1. **Adding company context** — Include your tech stack, brand voice
-2. **Adjusting tone** — Make more formal or casual
-3. **Expanding skills** — Add tools specific to your workflow
-4. **Linking agents** — Update related agents for your team
-
-## Version History
-
-| Version | Date | Changes |
-|---------|------|---------|
-| **v1.2** | Jan 16, 2026 | Added MCP patterns, model selection matrix, agent selection guide, cost optimization |
-| **v1.1** | Jan 13, 2026 | MCP integration basics, Claude best practices, EU AI Act compliance |
-| **v1.0** | Nov 25, 2025 | Initial release with 34 agents across 7 categories |
-
-## Contributing
-
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-- Add new agents via pull request
-- Improve existing agents with better prompts
-- Fix issues and enhance documentation
-
-
-## License
-
-MIT License — See [LICENSE](LICENSE) for details.
+client = anthropic.Anthropic()
+response = client.messages.create(
+    model="claude-sonnet-4-6",
+    max_tokens=4096,
+    system=system_prompt,
+    messages=[{"role": "user", "content": "Design an authentication API"}]
+)
+```
 
 ---
 
-<div align="center">
+## Agent Reference
 
-## 🤖 Start Building with AI Agents Today!
+### Orchestration Layer
 
-Created by [The Vibe Coder](https://x.com/quantumaidev) — Your guide to building with AI agents
+| Agent | Purpose | When to use |
+|-------|---------|-------------|
+| [Orchestrator](orchestration/orchestrator.md) | Routes tasks to the right agents | Start here for any multi-domain task |
+| [Planner](orchestration/planner.md) | Breaks tasks into executable steps | Complex tasks with 3+ sequential steps |
+| [Critic](orchestration/critic.md) | Quality gate for agent outputs | Before shipping any high-stakes output |
+| [Memory](orchestration/memory.md) | Context tracking across sessions | Long workflows, multi-day projects |
 
-📚 [Learn more at AIAgentsKit.com](https://www.aiagentskit.com) | ⭐ [Star this repo](../../stargazers) | [⬆ Back to Top](#-claude-agents-library)
+### Engineering
 
-</div>
+| Agent | Purpose |
+|-------|---------|
+| [AI Engineer](engineering/ai-engineer.md) | LLM integrations, RAG, MCP, agentic pipelines |
+| [Backend Architect](engineering/backend-architect.md) | System design, API, database, security |
+| [DevOps Automator](engineering/devops-automator.md) | CI/CD, IaC, containers, deployment |
+| [Frontend Developer](engineering/frontend-developer.md) | React/TypeScript UI, accessibility, performance |
+| [Mobile App Builder](engineering/mobile-app-builder.md) | React Native/Flutter iOS + Android |
+| [Rapid Prototyper](engineering/rapid-prototyper.md) | MVPs, hackathons, proof-of-concepts |
+
+### Design
+
+| Agent | Purpose |
+|-------|---------|
+| [Brand Guardian](design/brand-guardian.md) | Brand compliance, guidelines, token enforcement |
+| [UI Designer](design/ui-designer.md) | Component specs, design systems, dev handoff |
+| [UX Researcher](design/ux-researcher.md) | User interviews, usability tests, insight reports |
+| [Visual Storyteller](design/visual-storyteller.md) | Presentations, data visualization, infographics |
+| [Whimsy Injector](design/whimsy-injector.md) | Micro-interactions, delight, personality |
+
+### Marketing
+
+| Agent | Purpose |
+|-------|---------|
+| [App Store Optimizer](marketing/app-store-optimizer.md) | ASO, metadata, CVR for App Store + Play |
+| [Content Creator](marketing/content-creator.md) | Blog, email, landing pages, ad copy |
+| [Growth Hacker](marketing/growth-hacker.md) | Funnel analysis, experiments, acquisition |
+| [Instagram Curator](marketing/instagram-curator.md) | Feed strategy, Reels, captions, community |
+| [Reddit Community Builder](marketing/reddit-community-builder.md) | Authentic Reddit presence and engagement |
+| [TikTok Strategist](marketing/tiktok-strategist.md) | Hook writing, content calendar, algorithm |
+| [X/Twitter Strategist](marketing/x-twitter-strategist.md) | Threads, engagement, audience building |
+
+### Product
+
+| Agent | Purpose |
+|-------|---------|
+| [Feedback Synthesizer](product/feedback-synthesizer.md) | Aggregate + prioritize user feedback |
+| [Sprint Prioritizer](product/sprint-prioritizer.md) | RICE scoring, backlog, sprint planning |
+| [Trend Researcher](product/trend-researcher.md) | Market trends, competitors, technology signals |
+
+### Project Management
+
+| Agent | Purpose |
+|-------|---------|
+| [Experiment Tracker](project-management/experiment-tracker.md) | A/B test registry, results, learnings |
+| [Project Shipper](project-management/project-shipper.md) | Status tracking, blockers, launch checklists |
+| [Studio Producer](project-management/studio-producer.md) | Creative project timelines, budgets, resources |
+
+### Studio Operations
+
+| Agent | Purpose |
+|-------|---------|
+| [Analytics Reporter](studio-operations/analytics-reporter.md) | Metrics, dashboards, anomaly analysis |
+| [Finance Tracker](studio-operations/finance-tracker.md) | Budgets, burn rate, runway, forecasts |
+| [Infrastructure Maintainer](studio-operations/infrastructure-maintainer.md) | Monitoring, incident response, maintenance |
+| [Legal Compliance Checker](studio-operations/legal-compliance-checker.md) | GDPR, CCPA, EU AI Act, privacy compliance |
+| [Support Responder](studio-operations/support-responder.md) | User issue resolution, escalation, KB |
+
+### Testing
+
+| Agent | Purpose |
+|-------|---------|
+| [API Tester](testing/api-tester.md) | Functional, security, and contract API testing |
+| [Performance Benchmarker](testing/performance-benchmarker.md) | Load tests, baselines, bottleneck analysis |
+| [Test Results Analyzer](testing/test-results-analyzer.md) | Failure patterns, flakiness, quality trends |
+| [Tool Evaluator](testing/tool-evaluator.md) | Structured tool/technology selection |
+| [Workflow Optimizer](testing/workflow-optimizer.md) | Process mapping, automation, improvement |
+
+---
+
+## How Agents Are Structured (v2.0)
+
+Every agent file follows the same structure:
+
+```markdown
+## Role          — What this agent IS (one sentence)
+## Objectives    — Measurable goals
+## Scope         — What it handles and what it does NOT handle
+## Inputs        — What it receives (typed fields)
+## Outputs       — What it produces (typed fields)
+## Process       — Numbered, deterministic steps
+## Constraints   — Hard rules never violated
+## Quality Standards — Measurable pass/fail criteria
+## Failure Modes — Named failure conditions with recovery procedures
+## Examples      — Concrete input → output demonstrations
+```
+
+This structure makes agents:
+- **Predictable**: same inputs → same category of outputs
+- **Composable**: outputs are formatted for use as inputs to other agents
+- **Debuggable**: failures are named and have recovery procedures
+- **Auditable**: every decision references its inputs
+
+---
+
+## Communication Protocol
+
+### Task Request (user → agent or agent → agent)
+```
+TASK: [one-line description]
+CONTEXT: [background, prior outputs, constraints]
+INPUTS: [specific data needed]
+EXPECTED OUTPUT: [format and content]
+PRIORITY: critical | high | medium | low
+DEADLINE: [constraint or "none"]
+```
+
+### Agent Response
+```
+AGENT: [agent name]
+STATUS: complete | partial | blocked | failed
+OUTPUT: [deliverable]
+CONFIDENCE: high | medium | low — [rationale]
+CAVEATS: [assumptions, limitations, risks]
+NEXT STEPS: [recommended follow-on actions]
+```
+
+---
+
+## Cost Optimization
+
+| Strategy | Savings |
+|----------|---------|
+| Use `claude-haiku-4-5` for simple classification and extraction tasks | ~80% vs opus |
+| Use `claude-sonnet-4-6` for most production tasks | ~60% vs opus |
+| Use `claude-opus-4-7` only for complex reasoning and judgment | Baseline |
+| Enable prompt caching for system prompts > 1024 tokens | Up to 90% cache hit cost |
+| Use Batch API for non-latency-sensitive tasks | 50% flat reduction |
+
+The [AI Engineer](engineering/ai-engineer.md) agent has a complete decision tree for model selection and cost optimization.
+
+---
+
+## Versioning
+
+| Version | Date | Changes |
+|---------|------|---------|
+| 1.0 | 2025-01 | Initial 28 agents |
+| 1.1 | 2025-09 | AI Engineer v1.1, Legal v1.1, X/Twitter v1.1 |
+| 1.2 | 2026-01 | 34 agents, MCP patterns, cost guide |
+| 2.0 | 2026-04 | Orchestration layer (4 new agents), v2 structure for all 34 agents, strict I/O contracts, failure modes, examples |
+
+---
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the agent template and contribution process.

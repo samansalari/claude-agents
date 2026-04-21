@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/escalation.schema.json",
+  "title": "Escalation",
+  "description": "Emitted when an agent cannot complete within its authority/confidence. Routed by Supervisor.",
+  "type": "object",
+  "required": ["escalation_id", "task_id", "escalating_agent", "reason", "requested_action", "protocol_version"],
+  "properties": {
+    "protocol_version": { "const": "3.0" },
+    "escalation_id": { "type": "string", "pattern": "^ESC-\\d{8}-[A-Z0-9]{4,8}$" },
+    "task_id": { "type": "string" },
+    "escalating_agent": { "type": "string" },
+    "reason": {
+      "enum": [
+        "insufficient-authority",
+        "governance-policy-violation",
+        "irreducible-ambiguity",
+        "confidence-below-threshold",
+        "budget-exhausted",
+        "deadline-at-risk",
+        "contradictory-inputs",
+        "repeated-failure",
+        "external-dependency-blocked",
+        "safety-concern"
+      ]
+    },
+    "detail": { "type": "string" },
+    "state_snapshot": {
+      "type": "object",
+      "description": "Full state needed to resume: partial work completed, open questions, next planned step.",
+      "properties": {
+        "completed_parts": { "type": "array", "items": { "type": "string" } },
+        "blocked_parts": { "type": "array", "items": { "type": "string" } },
+        "open_questions": { "type": "array", "items": { "type": "string" } },
+        "planned_next": { "type": "string" }
+      }
+    },
+    "requested_action": {
+      "enum": [
+        "human-approval",
+        "human-clarification",
+        "redispatch-to-different-agent",
+        "replan",
+        "abort-workflow",
+        "grant-additional-authority",
+        "extend-budget"
+      ]
+    },
+    "target_authority": {
+      "enum": ["human", "governor", "orchestrator", "supervisor"],
+      "default": "supervisor"
+    },
+    "urgency": { "enum": ["critical", "high", "medium", "low"] },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

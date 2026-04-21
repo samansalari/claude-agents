@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/memory-record.schema.json",
+  "title": "MemoryRecord",
+  "description": "A single entry in the memory system. The `memory_type` determines lifecycle, retention, and access rules.",
+  "type": "object",
+  "required": [
+    "memory_id",
+    "memory_type",
+    "content",
+    "source",
+    "created_at",
+    "confidence",
+    "retention_policy"
+  ],
+  "properties": {
+    "memory_id": {
+      "type": "string",
+      "pattern": "^MEM-(WM|EM|SM|DL)-[A-Z0-9]{6,}$",
+      "description": "Prefix encodes type: WM=working, EM=episodic, SM=semantic, DL=decision-log."
+    },
+    "memory_type": {
+      "enum": ["working", "episodic", "semantic", "decision-log"],
+      "description": "working = current task scratchpad; episodic = session history; semantic = durable reference facts; decision-log = permanent record of architectural/policy decisions with rationale."
+    },
+    "content": {
+      "type": "object",
+      "required": ["summary", "body"],
+      "properties": {
+        "summary": { "type": "string", "maxLength": 500, "description": "<=100 words. Mandatory for semantic/decision-log." },
+        "body": { "type": "string" },
+        "structured": { "description": "Optional structured data." }
+      }
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 2,
+      "description": "At least 2 tags. Used for retrieval and deduplication."
+    },
+    "source": {
+      "type": "object",
+      "required": ["kind"],
+      "properties": {
+        "kind": { "enum": ["agent-output", "user-statement", "external-doc", "observation", "derived"] },
+        "agent": { "type": "string" },
+        "task_id": { "type": "string" },
+        "url": { "type": "string" },
+        "cited_text": { "type": "string" }
+      },
+      "description": "Every memory has a traceable source. 'derived' entries MUST reference the entries they were derived from."
+    },
+    "derived_from": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Parent memory_ids this was derived from (for summaries, reconciliations, etc.)"
+    },
+    "created_at": { "type": "string", "format": "date-time" },
+    "last_accessed_at": { "type": "string", "format": "date-time" },
+    "access_count": { "type": "integer", "minimum": 0, "default": 0 },
+    "confidence": {
+      "type": "object",
+      "required": ["level"],
+      "properties": {
+        "level": { "enum": ["high", "medium", "low"] },
+        "basis": { "type": "string" },
+        "decays": { "type": "boolean", "default": false, "description": "If true, confidence decays with age; Retriever discounts older records." }
+      }
+    },
+    "related_tasks": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["with_memory_id", "status"],
+        "properties": {
+          "with_memory_id": { "type": "string" },
+          "status": { "enum": ["unresolved", "superseded-this", "supersedes-other", "reconciled"] },
+          "note": { "type": "string" }
+        }
+      }
+    },
+    "supersedes": {
+      "type": ["string", "null"],
+      "description": "memory_id this record replaces. Replaced records are marked stale but retained for audit."
+    },
+    "superseded_by": {
+      "type": ["string", "null"]
+    },
+    "stale": { "type": "boolean", "default": false },
+    "retention_policy": {
+      "type": "object",
+      "required": ["strategy"],
+      "properties": {
+        "strategy": {
+          "enum": [
+            "evict-on-task-end",
+            "expire-in-session",
+            "expire-after-days",
+            "keep-until-superseded",
+            "permanent"
+          ]
+        },
+        "expire_after_days": { "type": "integer", "minimum": 1 },
+        "scope": { "enum": ["task", "session", "user", "system"] }
+      }
+    },
+    "privacy": {
+      "type": "object",
+      "properties": {
+        "contains_pii": { "type": "boolean", "default": false },
+        "contains_secrets": { "type": "boolean", "default": false },
+        "redacted": { "type": "boolean", "default": false }
+      },
+      "description": "Records with contains_secrets=true MUST be rejected by Memory; agents must redact before storing."
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "session_id": { "type": "string" },
+        "user_id": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

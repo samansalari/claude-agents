@@ -1,0 +1,135 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/review-result.schema.json",
+  "title": "ReviewResult",
+  "description": "Output of Critic review. Separates structural validity (Validator's job) from semantic quality (Critic's job).",
+  "type": "object",
+  "required": [
+    "review_id",
+    "artifact_ref",
+    "reviewer",
+    "verdict",
+    "rubric_scores",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": { "const": "3.0" },
+    "review_id": { "type": "string", "pattern": "^REV-\\d{8}-[A-Z0-9]{4,8}$" },
+    "artifact_ref": {
+      "type": "object",
+      "required": ["task_id", "agent"],
+      "properties": {
+        "task_id": { "type": "string" },
+        "agent": { "type": "string" },
+        "deliverable_name": { "type": "string" }
+      }
+    },
+    "reviewer": {
+      "type": "string",
+      "description": "Agent that produced this review. Typically 'Critic'."
+    },
+    "verdict": {
+      "enum": ["approved", "approved-with-conditions", "revise", "blocked", "escalate"],
+      "description": "approved = ship; approved-with-conditions = ship after listed fixes; revise = return to originator; blocked = policy/safety violation; escalate = reviewer cannot determine."
+    },
+    "rubric_scores": {
+      "type": "object",
+      "required": [
+        "completeness",
+        "correctness",
+        "actionability",
+        "consistency",
+        "risk_awareness",
+        "scope_adherence"
+      ],
+      "properties": {
+        "completeness": { "$ref": "#/$defs/dimension" },
+        "correctness": { "$ref": "#/$defs/dimension" },
+        "actionability": { "$ref": "#/$defs/dimension" },
+        "consistency": { "$ref": "#/$defs/dimension" },
+        "risk_awareness": { "$ref": "#/$defs/dimension" },
+        "scope_adherence": { "$ref": "#/$defs/dimension" },
+        "evidence_grounding": { "$ref": "#/$defs/dimension" },
+        "custom": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "score", "rationale"],
+            "properties": {
+              "name": { "type": "string" },
+              "score": { "type": "integer", "minimum": 1, "maximum": 5 },
+              "rationale": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "aggregate_score": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "Weighted aggregate. Risk-level calibrated (see Critic spec)."
+    },
+    "critical_failures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "location", "problem", "fix"],
+        "properties": {
+          "id": { "type": "string" },
+          "severity": { "enum": ["critical", "major", "minor"] },
+          "dimension": { "type": "string" },
+          "location": { "type": "string", "description": "Specific section/line/field. Must be findable in <10 seconds." },
+          "problem": { "type": "string", "description": "Factual description, not opinion." },
+          "fix": { "type": "string", "description": "Specific, actionable instruction for the originating agent." },
+          "evidence": { "type": "string" }
+        }
+      }
+    },
+    "revision_requests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["target_agent", "instruction"],
+        "properties": {
+          "target_agent": { "type": "string" },
+          "instruction": { "type": "string" },
+          "deadline": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "evidence_audit": {
+      "type": "object",
+      "description": "Anti-hallucination check: did the output cite evidence where required?",
+      "properties": {
+        "claims_made": { "type": "integer" },
+        "claims_with_evidence": { "type": "integer" },
+        "unsupported_claims": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "One paragraph: overall quality, strongest aspect, weakest aspect, verdict rationale."
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "reviewed_at": { "type": "string", "format": "date-time" },
+        "risk_level": { "enum": ["low", "medium", "high", "critical"] },
+        "review_mode": { "enum": ["fast", "standard", "deep"] }
+      }
+    }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "object",
+      "required": ["score", "rationale"],
+      "properties": {
+        "score": { "type": "integer", "minimum": 1, "maximum": 5 },
+        "rationale": { "type": "string" },
+        "evidence": { "type": "array", "items": { "type": "string" } }
+      }
+    }
+  },
+  "additionalProperties": false
+}

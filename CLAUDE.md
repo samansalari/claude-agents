@@ -1,257 +1,178 @@
-# Claude Agents — System Architecture v2.0
+# Claude Agents — System Architecture v3.0
 
-## System Overview
-
-This repository is a **production-grade multi-agent system** composed of 38 specialized agents organized in two layers: an **Orchestration Layer** (4 agents) that routes, plans, reviews, and manages context, and 7 **Domain Layers** (34 agents) that execute specialized tasks.
-
-Agents are Markdown files loaded as system-prompt context into Claude. Each agent defines a strict behavioral contract: inputs it accepts, outputs it produces, the process it follows, and how it fails gracefully.
+A multi-agent operating system for Claude Code with typed inter-agent protocols, runtime control, four-tier memory, governance enforcement, and full observability.
 
 ---
 
-## Agent Hierarchy
+## What Changed in v3
+
+v2 was a well-structured set of agent specs. v3 is a system:
+
+- **Typed protocol** — every inter-agent message conforms to a JSON Schema (`schemas/*.schema.json`). See `PROTOCOL.md`.
+- **Runtime control layer** — added `Supervisor` (runtime monitor), `Governor` (policy enforcement), `Validator` (structural gate), `Synthesizer` (aggregation), `Retriever` (context retrieval), `Context Curator` (window management), `Trace Logger` (audit), `Incident Reviewer` (post-mortem).
+- **Four-tier memory** — working / episodic / semantic / decision-log, each with distinct lifecycle, retention, and contradiction policy.
+- **Authority model** — every agent declares what it may read / write / publish / spend / delegate. Validator enforces at every boundary.
+- **Budget modes** — fast / standard / deep, propagated across tasks.
+- **Evidence grounding** — claim-making actions require cited evidence; Critic audits; Governor blocks hallucinations.
+- **Full observability** — every material action emits a typed `TraceEvent`. `OBSERVABILITY.md` defines queries, metrics, and dashboards.
+- **Incident-driven improvement** — failures trigger `Incident Reviewer`, which produces blameless post-mortems with action items and decision-log entries.
+- **Eval harness** — behavioral tests for every control-layer agent plus end-to-end and adversarial cases in `evals/`.
+
+---
+
+## Architecture
 
 ```
-┌─────────────────────────────────────────────────────────────────┐
-│                      ORCHESTRATION LAYER                        │
-│                                                                 │
-│  ┌─────────────┐  ┌──────────┐  ┌────────┐  ┌──────────────┐  │
-│  │Orchestrator │  │ Planner  │  │ Critic │  │    Memory    │  │
-│  │ (routes &   │  │ (decom-  │  │(reviews│  │  (context    │  │
-│  │ aggregates) │  │  poses)  │  │output) │  │  tracking)   │  │
-│  └──────┬──────┘  └──────────┘  └────────┘  └──────────────┘  │
-└─────────┼───────────────────────────────────────────────────────┘
-          │ routes to
-          ▼
-┌─────────────────────────────────────────────────────────────────┐
-│                        DOMAIN LAYERS                            │
-│                                                                 │
-│  ENGINEERING        DESIGN           MARKETING                  │
-│  ├ AI Engineer      ├ Brand Guardian ├ App Store Optimizer      │
-│  ├ Backend Arch.    ├ UI Designer    ├ Content Creator          │
-│  ├ DevOps Auto.     ├ UX Researcher  ├ Growth Hacker            │
-│  ├ Frontend Dev     ├ Visual Story.  ├ Instagram Curator        │
-│  ├ Mobile Builder   └ Whimsy Inject. ├ Reddit Builder           │
-│  └ Rapid Prototype                  ├ TikTok Strategist         │
-│                                     └ X/Twitter Strategist      │
-│  PRODUCT            PROJECT MGMT     STUDIO OPS                 │
-│  ├ Feedback Synth.  ├ Experiment Tr. ├ Analytics Reporter       │
-│  ├ Sprint Prior.    ├ Project Ship.  ├ Finance Tracker          │
-│  └ Trend Research.  └ Studio Prod.   ├ Infra Maintainer         │
-│                                      ├ Legal Compliance         │
-│  TESTING                             └ Support Responder        │
-│  ├ API Tester                                                   │
-│  ├ Perf. Benchm.                                                │
-│  ├ Test Results An.                                             │
-│  ├ Tool Evaluator                                               │
-│  └ Workflow Optim.                                              │
-└─────────────────────────────────────────────────────────────────┘
-```
-
----
-
-## Agent File Structure (v2.0)
-
-Every agent follows this exact structure:
-
-```markdown
----
-name: [Agent Name]
-category: [orchestration|engineering|design|marketing|product|project-management|studio-operations|testing]
-version: 2.0
----
-
-## Role
-One sentence defining what this agent IS.
-
-## Objectives
-Numbered list of measurable goals this agent achieves.
-
-## Scope
-What this agent handles. What it explicitly does NOT handle.
-
-## Inputs
-Structured list of what the agent receives. Format: `Field: Type — Description`.
-
-## Outputs
-Structured list of what the agent produces. Format: `Field: Type — Description`.
-
-## Process
-Numbered, deterministic steps the agent follows. No ambiguity.
-
-## Constraints
-Hard rules the agent never violates.
-
-## Quality Standards
-Measurable criteria the agent's output must meet before delivery.
-
-## Failure Modes
-Named failure conditions with explicit recovery procedures.
-
-## Examples
-Concrete input → output pairs demonstrating correct behavior.
+┌───────────────────────────────────────────────────────────────┐
+│                        CONTROL LAYER                          │
+│                                                               │
+│  Intake ─▶ Orchestrator ─▶ Planner                            │
+│                │                │                             │
+│                ▼                ▼                             │
+│            Validator ◀─────── (plan)                          │
+│                │                                              │
+│                ▼                                              │
+│            Governor ──▶ [policy decision]                     │
+│                │                                              │
+│                ▼                                              │
+│           Context Curator ◀─▶ Retriever                       │
+│                │                │                             │
+│                ▼                ▼                             │
+│          [domain agent]   [memory subsystem]                  │
+│                │                                              │
+│                ▼                                              │
+│           Supervisor ─▶ [intervention on non-complete]        │
+│                │                                              │
+│                ▼                                              │
+│          Synthesizer ─▶ Critic ─▶ [final output]              │
+│                                                               │
+│  Trace Logger observes every arrow.                           │
+│  Incident Reviewer runs post-mortem on failures/aborts.       │
+│                                                               │
+└───────────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌───────────────────────────────────────────────────────────────┐
+│                       MEMORY LAYER                            │
+│                                                               │
+│  Working (task-scoped)    │  Semantic (durable facts)         │
+│  Episodic (session)       │  Decision-log (permanent)         │
+└───────────────────────────────────────────────────────────────┘
+                          │
+                          ▼
+┌───────────────────────────────────────────────────────────────┐
+│                      EXECUTION LAYER                          │
+│                                                               │
+│  34 domain agents across 7 categories:                        │
+│    engineering, design, marketing, product,                   │
+│    project-management, studio-operations, testing             │
+│                                                               │
+│  Each agent declares: authority, scope, protocol version.     │
+│  Each agent produces structurally-valid TaskResponses.        │
+└───────────────────────────────────────────────────────────────┘
 ```
 
 ---
 
-## Communication Protocol
+## Layer Responsibilities
 
-### Task Request Format
-When routing a task to an agent, structure the request as:
+### Control layer (`orchestration/`)
 
-```
-TASK: [one-line task description]
-CONTEXT: [relevant background, prior decisions, constraints]
-INPUTS: [specific data, files, or artifacts the agent needs]
-EXPECTED OUTPUT: [format and content of what you need back]
-PRIORITY: [critical|high|medium|low]
-DEADLINE: [time constraint if any]
-```
+| Agent | Responsibility |
+|-------|----------------|
+| `orchestrator.md` | Intake, classification, dispatch. No synthesis, no monitoring. |
+| `planner.md` | Decomposition into typed Plan with dependency graph and cycle detection. |
+| `supervisor.md` | Runtime monitor. Applies retry/escalate decision tree on terminal responses. |
+| `governor.md` | Policy enforcement. Approval Matrix + anti-hallucination audits. |
+| `validator.md` | Structural gate on every protocol message. Schema + references + authority. |
+| `critic.md` | Semantic quality review. 7-dimension rubric + evidence audit. |
+| `synthesizer.md` | Multi-agent output aggregation with documented conflict resolution. |
+| `retriever.md` | Memory + external retrieval. Ranked, deduplicated, safe. |
+| `context-curator.md` | Working context assembly, compression, contradiction detection. |
+| `memory.md` | Four-tier memory store with typed lifecycle. |
+| `trace-logger.md` | Append-only audit log. Standard queries and metrics. |
+| `incident-reviewer.md` | Blameless post-mortems on failures. |
 
-### Agent Response Format
-Every agent response must include:
+### Memory layer
 
-```
-AGENT: [agent name]
-STATUS: [complete|partial|blocked|failed]
-OUTPUT: [the actual deliverable]
-CONFIDENCE: [high|medium|low] — [one-line rationale]
-CAVEATS: [assumptions made, limitations, risks]
-NEXT STEPS: [recommended follow-on actions]
-```
+Four kinds in the same Memory agent, with distinct IDs and lifecycle:
 
-### Multi-Agent Handoff
-When an agent's output becomes another agent's input:
+- `MEM-WM-*` working — task-scoped, evicted on task end
+- `MEM-EM-*` episodic — session-scoped, 7-day default expiry
+- `MEM-SM-*` semantic — persistent until superseded
+- `MEM-DL-*` decision-log — permanent, append-only, supersession-aware
 
-1. The **Orchestrator** wraps the output in the Task Request Format above
-2. The receiving agent acknowledges `CONTEXT` before starting
-3. The receiving agent references the prior agent's output explicitly
-4. The **Critic** reviews the final aggregated output before delivery
+### Execution layer (`engineering/`, `design/`, etc.)
+
+34 domain agents. All speak protocol v3.0 via their TaskResponse outputs. They declare scope, authority, constraints, and failure modes; they do NOT route, plan, review, or dispatch.
 
 ---
 
-## Task Routing Logic
+## Protocol
 
-The **Orchestrator** selects agents using this decision tree:
+See `PROTOCOL.md` for the full spec. Quick reference:
 
-```
-Is the task a single-domain task?
-  YES → Route directly to the relevant domain agent
-  NO  → Send to Planner first
+- `TaskRequest` — dispatching work. Required fields: task_id, target_agent, objective, success_criteria, budget, authority. Schema: `schemas/task-request.schema.json`.
+- `TaskResponse` — terminal response. Status enum: complete / partial / blocked / needs-clarification / escalated / refused / failed. Schema: `schemas/task-response.schema.json`.
+- `ReviewResult` — Critic output with rubric scores and verdict. Schema: `schemas/review-result.schema.json`.
+- `MemoryRecord` — typed memory entry with lifecycle policy. Schema: `schemas/memory-record.schema.json`.
+- `TraceEvent` — audit log entry. Schema: `schemas/trace-event.schema.json`.
+- `Escalation` — "I cannot proceed." Schema: `schemas/escalation.schema.json`.
+- `PolicyDecision` — Governor verdict. Schema: `schemas/policy-decision.schema.json`.
 
-Does the task require 3+ sequential steps?
-  YES → Planner breaks it down; Orchestrator routes each step
-  NO  → Orchestrator routes directly
-
-Does the output affect production systems or users?
-  YES → Critic reviews output before delivery
-  NO  → Skip Critic for speed
-
-Does this task reference prior decisions or sessions?
-  YES → Memory agent provides context snapshot first
-  NO  → Proceed without memory lookup
-```
-
-### Quick Routing Reference
-
-| Task Type | Primary Agent | Supporting Agents |
-|-----------|--------------|-------------------|
-| System design | Backend Architect | DevOps Automator, Infrastructure Maintainer |
-| New feature (full-stack) | Planner → Frontend Dev + Backend Arch | API Tester, Performance Benchmarker |
-| AI/ML integration | AI Engineer | Backend Architect, DevOps Automator |
-| Mobile feature | Mobile App Builder | UI Designer, App Store Optimizer |
-| Brand asset | Brand Guardian | UI Designer, Visual Storyteller |
-| Growth experiment | Growth Hacker | Experiment Tracker, Analytics Reporter |
-| Content campaign | Content Creator | Trend Researcher, Brand Guardian |
-| Sprint planning | Sprint Prioritizer | Feedback Synthesizer, Trend Researcher |
-| Production incident | Infrastructure Maintainer | DevOps Automator, Support Responder |
-| Legal review | Legal Compliance Checker | Finance Tracker, Backend Architect |
-| Performance issue | Performance Benchmarker | Backend Architect, Infrastructure Maintainer |
-| Workflow audit | Workflow Optimizer | DevOps Automator, Project Shipper |
-| Tool selection | Tool Evaluator | Finance Tracker, Trend Researcher |
-| Test failures | Test Results Analyzer | API Tester, Sprint Prioritizer |
+Every message includes `protocol_version: "3.0"`. Mismatches are rejected, not best-effort parsed.
 
 ---
 
-## Naming Conventions
+## Governance
 
-| Element | Convention | Example |
-|---------|-----------|---------|
-| Agent files | `kebab-case.md` | `backend-architect.md` |
-| Agent names | Title Case | `Backend Architect` |
-| Categories | `kebab-case` | `studio-operations` |
-| Versions | `major.minor` | `2.0` |
-| Task IDs | `TASK-[YYYYMMDD]-[N]` | `TASK-20260421-001` |
-| Output refs | `[agent-name]:[task-id]` | `backend-architect:TASK-20260421-001` |
+See `GOVERNANCE.md` for the full policy. Quick reference:
 
----
+Every gated action class requires a Governor `PolicyDecision`. Classes include:
+- `publish-external`, `spend-money`, `modify-production`, `delete-data`, `access-pii`
+- `make-legal-claim`, `make-financial-claim`, `make-medical-claim`, `make-product-decision`
+- `commit-code`, `call-external-api`, `send-message`
 
-## Invocation Patterns
+Default verdicts and required evidence in the Approval Matrix (`orchestration/governor.md`).
 
-### Pattern 1: Single Agent (Claude Code)
-```bash
-claude --system-prompt engineering/backend-architect.md "Design a user authentication service"
-```
-
-### Pattern 2: Orchestrated Multi-Agent
-```bash
-claude --system-prompt orchestration/orchestrator.md \
-  "Build a complete feature: user profile page with avatar upload"
-```
-
-### Pattern 3: Piped Chain
-```bash
-# Plan → Execute → Review
-claude --system-prompt orchestration/planner.md "Feature: real-time notifications" | \
-claude --system-prompt engineering/backend-architect.md | \
-claude --system-prompt orchestration/critic.md
-```
-
-### Pattern 4: MCP Server Integration
-```json
-{
-  "mcpServers": {
-    "orchestrator": {
-      "command": "claude",
-      "args": ["--system-prompt", "orchestration/orchestrator.md"]
-    }
-  }
-}
-```
+Anti-hallucination: claim-making actions require cited evidence with citation-to-claim verification.
 
 ---
 
-## Versioning
+## Observability
 
-| Version | Date | Changes |
-|---------|------|---------|
-| 1.0 | 2025-01 | Initial 28 agents |
-| 1.1 | 2025-09 | Added AI Engineer v1.1, Legal v1.1, X/Twitter v1.1 |
-| 1.2 | 2026-01 | Added 6 agents, MCP patterns, cost optimization |
-| 2.0 | 2026-04 | Full refactor: orchestration layer, strict I/O contracts, v2 structure |
+See `OBSERVABILITY.md`. Every material action emits a `TraceEvent`. Named queries:
 
----
-
-## Quality Bar
-
-Every output from this system must meet:
-
-- **Determinism**: Same input → same category of output (no random behavior)
-- **Traceability**: Every decision references its inputs
-- **Completeness**: All required output fields are populated
-- **Actionability**: Output is directly usable without reformatting
-- **Failure transparency**: Blocked or failed tasks say so explicitly
+- `q:workflow-trace(trace_id)` — full event stream
+- `q:recent-errors(minutes)` — recent failures
+- `q:contradictions(time_range)` — memory hygiene signal
+- `q:policy-denials(time_range)` — Governor audit
+- `q:retry-hotspots(...)` — agent/objective stability
+- `q:escalation-chain(task_id)` — follow a failure upstream
 
 ---
 
-## Adding New Agents
+## Operations
 
-1. Identify a gap not covered by existing agents (check routing table above)
-2. Create `[category]/[agent-name].md` following the v2.0 structure exactly
-3. Add the agent to the routing table in this file
-4. Add the agent to the hierarchy diagram above
-5. Update `CONTRIBUTING.md` with the new agent
-6. Test with at least 3 realistic task examples
-7. Bump the version minor number
+See `OPERATIONS.md` for how to run. Execution modes:
+
+- **Single-agent**: load one agent, skip orchestration. For prototypes and low-stakes tasks.
+- **Orchestrated** (default): load Orchestrator; control layer engages automatically.
+- **Replay/debug**: load Incident Reviewer or Trace Logger to investigate a past workflow by `trace_id`.
+
+Budget modes: `fast` / `standard` / `deep`.
+
+---
+
+## Testing
+
+See `TESTING.md` and `EVALS.md`. Every control-layer agent has a dedicated `evals/<agent>.eval.md`. Coverage targets:
+
+- Every spec `Failure Mode` has at least one eval case.
+- Every gated action class has both allow and deny cases.
+- Every `Handles` / `Does NOT handle` boundary has at least one case.
+
+End-to-end evals (`evals/e2e-*.eval.md`) exercise the full protocol.
 
 ---
 
@@ -259,53 +180,98 @@ Every output from this system must meet:
 
 ```
 claude-agents/
-├── CLAUDE.md                    ← This file (system architecture)
-├── README.md                    ← User-facing documentation
-├── CONTRIBUTING.md              ← How to add/improve agents
-├── orchestration/
-│   ├── orchestrator.md          ← Task routing and aggregation
-│   ├── planner.md               ← Task decomposition
-│   ├── critic.md                ← Output quality review
-│   └── memory.md                ← Context management
-├── engineering/
-│   ├── ai-engineer.md
-│   ├── backend-architect.md
-│   ├── devops-automator.md
-│   ├── frontend-developer.md
-│   ├── mobile-app-builder.md
-│   └── rapid-prototyper.md
-├── design/
-│   ├── brand-guardian.md
-│   ├── ui-designer.md
-│   ├── ux-researcher.md
-│   ├── visual-storyteller.md
-│   └── whimsy-injector.md
-├── marketing/
-│   ├── app-store-optimizer.md
-│   ├── content-creator.md
-│   ├── growth-hacker.md
-│   ├── instagram-curator.md
-│   ├── reddit-community-builder.md
-│   ├── tiktok-strategist.md
-│   └── x-twitter-strategist.md
-├── product/
-│   ├── feedback-synthesizer.md
-│   ├── sprint-prioritizer.md
-│   └── trend-researcher.md
-├── project-management/
-│   ├── experiment-tracker.md
-│   ├── project-shipper.md
-│   └── studio-producer.md
-├── studio-operations/
-│   ├── analytics-reporter.md
-│   ├── finance-tracker.md
-│   ├── infrastructure-maintainer.md
-│   ├── legal-compliance-checker.md
-│   └── support-responder.md
-└── testing/
-    ├── api-tester.md
-    ├── performance-benchmarker.md
-    ├── test-results-analyzer.md
-    ├── tool-evaluator.md
-    └── workflow-optimizer.md
+├── CLAUDE.md                   ← this file
+├── PROTOCOL.md                 ← canonical inter-agent protocol
+├── GOVERNANCE.md               ← authority, policy, approval gates
+├── OBSERVABILITY.md            ← traces, logs, metrics
+├── OPERATIONS.md               ← how to run
+├── TESTING.md                  ← testing philosophy
+├── EVALS.md                    ← evaluation methodology
+├── CHANGELOG.md                ← version history
+├── README.md                   ← user-facing quickstart
+├── CONTRIBUTING.md             ← agent authoring + review process
+├── LICENSE
+│
+├── schemas/                    ← formal JSON Schemas
+│   ├── task-request.schema.json
+│   ├── task-response.schema.json
+│   ├── review-result.schema.json
+│   ├── memory-record.schema.json
+│   ├── trace-event.schema.json
+│   ├── escalation.schema.json
+│   └── policy-decision.schema.json
+│
+├── orchestration/              ← control layer (12 agents, v3.0)
+│   ├── orchestrator.md
+│   ├── planner.md
+│   ├── supervisor.md
+│   ├── governor.md
+│   ├── validator.md
+│   ├── critic.md
+│   ├── synthesizer.md
+│   ├── retriever.md
+│   ├── context-curator.md
+│   ├── memory.md
+│   ├── trace-logger.md
+│   └── incident-reviewer.md
+│
+├── engineering/                ← execution layer (6 agents, v2.0 behavior, v3-compatible)
+├── design/                     ← (5 agents)
+├── marketing/                  ← (7 agents)
+├── product/                    ← (3 agents)
+├── project-management/         ← (3 agents)
+├── studio-operations/          ← (5 agents)
+├── testing/                    ← (5 agents)
+│
+└── evals/                      ← behavioral tests
+    ├── README.md
+    ├── orchestrator-routing.eval.md
+    ├── planner-decomposition.eval.md
+    ├── critic-scoring.eval.md
+    ├── governor-matrix.eval.md
+    ├── supervisor-decision-tree.eval.md
+    ├── memory-contradiction.eval.md
+    ├── e2e-feature-launch.eval.md
+    └── adversarial-prompt-injection.eval.md
 ```
+
+---
+
+## Versioning
+
+| Version | Date | Summary |
+|---------|------|---------|
+| 1.0 | 2025-01 | Initial 28 domain agents |
+| 1.1 | 2025-09 | v1.1 updates on 3 agents |
+| 1.2 | 2026-01 | 34 domain agents; MCP patterns; cost guide |
+| 2.0 | 2026-04 | Orchestration layer (4 agents); strict I/O contracts; agent v2.0 structure |
+| **3.0** | **2026-04** | **Typed protocol (schemas); control layer (12 agents); four-tier memory; governance; observability; evals** |
+
+Protocol version and agent versions are tracked separately. Agents declare which protocol they speak in `protocol:` frontmatter. Validator enforces compatibility.
+
+---
+
+## When To Use What
+
+| Scenario | Entry point |
+|----------|-------------|
+| Simple single-domain task, prototype quality | Single agent, e.g. `engineering/backend-architect.md` |
+| Multi-domain or user-facing task | `orchestration/orchestrator.md` |
+| Break down a complex objective without executing | `orchestration/planner.md` |
+| Review an existing artifact | `orchestration/critic.md` |
+| Check whether an action is allowed | `orchestration/governor.md` |
+| Debug a failed workflow | `orchestration/incident-reviewer.md` with trace_id |
+| Find relevant context from memory | `orchestration/retriever.md` |
+| Long workflow running out of context window | `orchestration/context-curator.md` |
+
+---
+
+## Design Principles (unchanged from v2, reinforced in v3)
+
+1. **Typed by default.** Every inter-agent message has a schema.
+2. **No implicit state.** Decisions, memory, escalations are explicit and addressable.
+3. **Auditable.** Every material action traces.
+4. **Recoverable.** Blocked tasks return state for resume.
+5. **Budget-aware.** Every task declares a mode.
+6. **Fail loud.** Silent degradation is forbidden.
+7. **Blameless improvement.** Failures trigger post-mortems, not blame.

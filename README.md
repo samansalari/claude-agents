@@ -1,331 +1,167 @@
-<div align="center">
+# Claude Agents v4.0
 
-# 🤖 Claude Agents Library
+An **execution-grade agent operating system** for Claude Code. Typed protocols, formal state machine, capability security, evidence provenance, failure taxonomy, concurrency scheduling, saga compensation, and measurable evaluation.
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
-[![Agents](https://img.shields.io/badge/Agents-34-green.svg)](#the-agents)
-[![Categories](https://img.shields.io/badge/Categories-7-orange.svg)](#categories)
-[![Version](https://img.shields.io/badge/Version-1.2-blue.svg)](#version-history)
-
-**34 Production-Ready AI Agents for Claude** — Copy, paste, and customize for any professional role
-
-[Quick Start](#quick-start) •
-[Find an Agent](#-quick-agent-finder) •
-[Categories](#categories) •
-[MCP Integration](#-mcp-integration) •
-[Cost Optimization](#-cost-optimization) •
-[www.aiagentskit.com](https://www.aiagentskit.com)
-
-</div>
 
 ---
 
-## 📖 Table of Contents
+## What This Is
 
-- [What's New](#-whats-new-in-v12-january-16-2026)
-- [What is This?](#what-is-this)
-- [Why Use Agents?](#why-use-agents)
-- [Quick Agent Finder](#-quick-agent-finder)
-- [Categories](#categories)
-- [The Agents](#the-agents)
-- [Quick Start](#quick-start)
-- [MCP Integration](#-mcp-integration)
-- [Cost Optimization](#-cost-optimization)
-- [Customization](#customization)
-- [Contributing](#contributing)
-- [Resources](#resources)
+- **14 control-layer agents** that route, plan, validate, schedule, review, aggregate, retrieve, compensate, trace, and post-mortem.
+- **34 execution-layer agents** across 7 categories (7 upgraded to v4 exemplars).
+- **13 JSON schemas** for every inter-agent message.
+- **Formal task lifecycle** with 17 states, enforced transitions, invariants, and timeouts.
+- **Capability security** with typed grants, time-bounded delegation, least-privilege inheritance.
+- **Evidence provenance** with DAGs of cited sources, supersession, confidence decay.
+- **40+ failure types** with detection mechanisms and recovery paths.
+- **15 eval files** testing lifecycle, capability, scheduling, provenance, compensation, cost/quality, and adversarial scenarios.
 
 ---
-
-## 🆕 What's New in v1.2 (January 16, 2026)
-
-> [!NOTE]
-> Latest update brings powerful new features for cost optimization and productivity!
-
-- ✅ **7 MCP Integration Patterns** — Copy-paste workflows with code examples
-- ✅ **Model Selection Matrix** — 30+ task-specific recommendations with costs
-- ✅ **Agent Selection Guide** — Find agents by role, task, or team size
-- ✅ **Cost Optimization** — Save up to 82% on Claude API costs
-- ✅ **Time Savings Data** — 40+ documented efficiency gains
-
-## What is This?
-
-This is a curated library of **34 specialized Claude agent configurations** organized into 7 professional categories. Each agent is a detailed markdown file containing:
-
-- **Purpose** — Who the agent is and what they excel at
-- **Core Responsibilities** — Specific tasks and behaviors
-- **Key Skills** — Tools, technologies, and expertise
-- **Communication Style** — How the agent interacts
-- **Example Prompts** — Ready-to-use prompts
-- **Related Agents** — Connections to other agents
-
-## Why Use Agents?
-
-> [!TIP]
-> Agents transform Claude from a general assistant into a domain expert with consistent behavior and specialized knowledge.
-
-Instead of writing prompts from scratch every time, agents give Claude a **persistent persona** with domain expertise, consistent behavior, and task-specific knowledge.
-
-**Simple prompt:**
-```plaintext
-Help me write a marketing email.
-```
-
-**With an agent:**
-```markdown
-# Content Creator Agent
-
-You are an expert content marketer with 10+ years of experience 
-creating high-converting copy for B2B SaaS companies...
-```
-
-**The difference?** Consistent quality, faster results, and expertise on demand.
-
-## 🎯 Quick Agent Finder
-
-**Not sure which agent you need?** Use these guides:
-
-### By Your Role
-
-| Your Role | Essential Agents | Additional Agents |
-|-----------|------------------|-------------------|
-| **Full-Stack Developer** | Frontend Developer, Backend Architect | DevOps Automator, API Tester |
-| **Product Manager** | Sprint Prioritizer, Feedback Synthesizer | Trend Researcher, Experiment Tracker |
-| **Marketing Lead** | Growth Hacker, Content Creator | Social media strategists, Analytics Reporter |
-| **Designer (UI/UX)** | UI Designer, UX Researcher | Brand Guardian, Visual Storyteller |
-| **DevOps Engineer** | DevOps Automator, Infrastructure Maintainer | Backend Architect, Performance Benchmarker |
-
-**See full selection guide:** [AGENT-SELECTION-GUIDE.md](./AGENT-SELECTION-GUIDE.md)
-
-### By Common Task
-
-| Task | Best Agent | Time Savings |
-|------|------------|--------------|
-| Write code for new feature | Frontend/Backend Developer | 40-60% |
-| Review PR/code changes | Frontend/Backend Developer | 50-70% |
-| Design system architecture | Backend Architect | 60-75% |
-| Write marketing copy | Content Creator | 55-70% |
-| Analyze user feedback | Feedback Synthesizer | 70-80% |
-| Create data dashboard | Analytics Reporter | 60-75% |
-
-**See 20+ more tasks:** [AGENT-SELECTION-GUIDE.md](./AGENT-SELECTION-GUIDE.md)
-
-## Categories
-
-| Category | Agents | Description |
-|----------|--------|-------------|
-| [**Engineering**](./engineering/) | 6 | Frontend, backend, mobile, AI, DevOps, prototyping |
-| [**Product**](./product/) | 3 | Research, feedback synthesis, prioritization |
-| [**Marketing**](./marketing/) | 7 | Social media, content, growth, ASO |
-| [**Design**](./design/) | 5 | UI/UX, branding, visual storytelling |
-| [**Project Management**](./project-management/) | 3 | Shipping, tracking, coordination |
-| [**Studio Operations**](./studio-operations/) | 5 | Support, analytics, compliance, finance |
-| [**Testing**](./testing/) | 5 | QA, API testing, performance, evaluation |
-
-## The Agents
-
-<details>
-<summary><b>🔧 Engineering (6 agents)</b></summary>
-
-- [Frontend Developer](./engineering/frontend-developer.md) — UI implementation, accessibility, performance
-- [Backend Architect](./engineering/backend-architect.md) — System design, APIs, databases
-- [Mobile App Builder](./engineering/mobile-app-builder.md) — React Native, Flutter, native development
-- [AI Engineer](./engineering/ai-engineer.md) — LLM integration, RAG, MCP, Claude Code
-- [DevOps Automator](./engineering/devops-automator.md) — CI/CD, infrastructure, deployment
-- [Rapid Prototyper](./engineering/rapid-prototyper.md) — MVPs, hackathons, speed builds
-
-</details>
-
-<details>
-<summary><b>📦 Product (3 agents)</b></summary>
-
-- [Trend Researcher](./product/trend-researcher.md) — Market analysis, competitor intelligence
-- [Feedback Synthesizer](./product/feedback-synthesizer.md) — User feedback aggregation and insights
-- [Sprint Prioritizer](./product/sprint-prioritizer.md) — Backlog management, estimation
-
-</details>
-
-<details>
-<summary><b>📢 Marketing (7 agents)</b></summary>
-
-- [TikTok Strategist](./marketing/tiktok-strategist.md) — Short-form video, trends, engagement
-- [Instagram Curator](./marketing/instagram-curator.md) — Visual content, Stories, Reels, Threads
-- [X/Twitter Strategist](./marketing/x-twitter-strategist.md) — Threads, real-time engagement
-- [Reddit Community Builder](./marketing/reddit-community-builder.md) — Authentic community participation
-- [App Store Optimizer](./marketing/app-store-optimizer.md) — ASO, keywords, conversions
-- [Content Creator](./marketing/content-creator.md) — Blog posts, emails, landing pages
-- [Growth Hacker](./marketing/growth-hacker.md) — Experiments, funnels, acquisition
-
-</details>
-
-<details>
-<summary><b>🎨 Design (5 agents)</b></summary>
-
-- [UI Designer](./design/ui-designer.md) — Interface design, component systems
-- [UX Researcher](./design/ux-researcher.md) — User research, testing, insights
-- [Brand Guardian](./design/brand-guardian.md) — Brand consistency, guidelines
-- [Visual Storyteller](./design/visual-storyteller.md) — Presentations, infographics, data viz
-- [Whimsy Injector](./design/whimsy-injector.md) — Delight, micro-interactions, personality
-
-</details>
-
-<details>
-<summary><b>📋 Project Management (3 agents)</b></summary>
-
-- [Experiment Tracker](./project-management/experiment-tracker.md) — A/B tests, learning documentation
-- [Project Shipper](./project-management/project-shipper.md) — Launches, blockers, releases
-- [Studio Producer](./project-management/studio-producer.md) — Resource allocation, coordination
-
-</details>
-
-<details>
-<summary><b>⚙️ Studio Operations (5 agents)</b></summary>
-
-- [Support Responder](./studio-operations/support-responder.md) — Customer support, issue resolution
-- [Analytics Reporter](./studio-operations/analytics-reporter.md) — Dashboards, reports, insights
-- [Infrastructure Maintainer](./studio-operations/infrastructure-maintainer.md) — Monitoring, incidents, reliability
-- [Legal Compliance Checker](./studio-operations/legal-compliance-checker.md) — GDPR, EU AI Act, policies
-- [Finance Tracker](./studio-operations/finance-tracker.md) — Budgets, expenses, metrics
-
-</details>
-
-<details>
-<summary><b>🧪 Testing (5 agents)</b></summary>
-
-- [Tool Evaluator](./testing/tool-evaluator.md) — Technology assessment, comparisons
-- [API Tester](./testing/api-tester.md) — API validation, security, performance
-- [Workflow Optimizer](./testing/workflow-optimizer.md) — Process improvement, automation
-- [Performance Benchmarker](./testing/performance-benchmarker.md) — Load testing, optimization
-- [Test Results Analyzer](./testing/test-results-analyzer.md) — Test analysis, quality metrics
-
-</details>
 
 ## Quick Start
 
-### 1. Using with Claude Code
-
-Create the agent directory in your project:
+### Orchestrated (recommended default)
 
 ```bash
-mkdir -p .claude/agents
-cp -r ./engineering ./.claude/agents/
-cp -r ./product ./.claude/agents/
-# ... or copy specific agents you need
+claude --system-prompt orchestration/orchestrator.md \
+  --mode standard \
+  "Design, implement, and test a dark mode feature for our mobile app. Do not deploy."
 ```
 
-Reference in your `CLAUDE.md`:
+Orchestrator classifies → Planner decomposes → Validator verifies → Scheduler dispatches → domain agents execute → Supervisor monitors → Synthesizer aggregates → Critic reviews → final output returned with trace_id.
 
-```markdown
-# Project Agents
+Every step is traced. Every claim has provenance. Every gated action is policy-checked.
 
-## Active Agents
-- [Frontend Developer](.claude/agents/engineering/frontend-developer.md)
-- [UI Designer](.claude/agents/design/ui-designer.md)
+### Single-agent (prototype only)
+
+```bash
+claude --system-prompt engineering/backend-architect.md \
+  "Design a rate-limiting middleware"
 ```
 
-### 2. Using with Claude Chat
+Skips the control layer. Not for production-impacting work.
 
-Copy the agent content and paste it as context:
+### Debugging a failed workflow
 
-> "Acting as the Backend Architect agent, design a database schema for a multi-tenant SaaS app."
-
-### 3. Combining Multiple Agents
-
-For complex work, reference multiple agents:
-
-> "Using both the Growth Hacker and Analytics Reporter agents, analyze our funnel data and propose experiments."
-
-## 🔗 MCP Integration
-
-These agents work great with [Claude's Model Context Protocol (MCP)](https://docs.anthropic.com/claude/docs/model-context-protocol). 
-
-### Quick MCP Examples
-
-| Agent | MCP Server | Enhancement | Time Savings |
-|-------|-----------|-------------|--------------|
-| Backend Architect | Database MCP | Direct schema analysis | 70% |
-| Frontend Developer | Filesystem + GitHub MCP | Component development + PR | 60% |
-| DevOps Automator | GitHub MCP | Automated PR reviews | 65% |
-| Analytics Reporter | Database MCP (read-only) | Real-time dashboards | 80% |
-| Content Creator | Browser + Filesystem MCP | Research + drafting | 60% |
-
-**Get 7 complete MCP workflows:** [MCP-INTEGRATION-GUIDE.md](./MCP-INTEGRATION-GUIDE.md)
-
-### Basic MCP Setup
-
-```json
-{
-  "mcpServers": {
-    "filesystem": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-filesystem", "/path/to/project"]
-    },
-    "github": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-github"],
-      "env": {"GITHUB_TOKEN": "your_token"}
-    }
-  }
-}
+```bash
+claude --system-prompt orchestration/incident-reviewer.md \
+  "Post-mortem for trace_id TR-20260422-3F91"
 ```
 
-## 💰 Cost Optimization
-
-> [!IMPORTANT]
-> Using agents efficiently can save **up to 82%** on Claude API costs!
-
-| Strategy | Savings | How |
-|----------|---------|-----|
-| **Prompt Caching** | 90% | Cache agent definitions in system prompt |
-| **Model Selection** | 82% | Use Haiku for simple tasks, Opus only when needed |
-| **Batch Processing** | 70% | Process multiple items in one request |
-| **Smart Context** | 99% | Include only relevant code/data |
-
-**Example Monthly Costs:**
-- Always using Opus: ~$2,400/month
-- Optimized strategy: ~$430/month
-- **💰 Savings: 82%** ($1,970/month)
-
-**Get full cost guide:** [MODEL-SELECTION-GUIDE.md](./MODEL-SELECTION-GUIDE.md)
-
-## Customization
-
-These agents are starting points. Customize by:
-
-1. **Adding company context** — Include your tech stack, brand voice
-2. **Adjusting tone** — Make more formal or casual
-3. **Expanding skills** — Add tools specific to your workflow
-4. **Linking agents** — Update related agents for your team
-
-## Version History
-
-| Version | Date | Changes |
-|---------|------|---------|
-| **v1.2** | Jan 16, 2026 | Added MCP patterns, model selection matrix, agent selection guide, cost optimization |
-| **v1.1** | Jan 13, 2026 | MCP integration basics, Claude best practices, EU AI Act compliance |
-| **v1.0** | Nov 25, 2025 | Initial release with 34 agents across 7 categories |
-
-## Contributing
-
-Contributions welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
-
-- Add new agents via pull request
-- Improve existing agents with better prompts
-- Fix issues and enhance documentation
-
-
-## License
-
-MIT License — See [LICENSE](LICENSE) for details.
+Blameless root-cause analysis with action items.
 
 ---
 
-<div align="center">
+## Key Documents
 
-## 🤖 Start Building with AI Agents Today!
+| Doc | Content |
+|-----|---------|
+| [`CLAUDE.md`](CLAUDE.md) | System architecture, layers, versioning |
+| [`PROTOCOL.md`](PROTOCOL.md) | Inter-agent message protocol |
+| [`LIFECYCLE.md`](LIFECYCLE.md) | **v4** Task state machine |
+| [`EXECUTION.md`](EXECUTION.md) | **v4** Handoff, idempotency, retry, rollback |
+| [`CAPABILITIES.md`](CAPABILITIES.md) | **v4** Capability security model |
+| [`PROVENANCE.md`](PROVENANCE.md) | **v4** Evidence lineage |
+| [`FAILURES.md`](FAILURES.md) | **v4** Failure taxonomy |
+| [`SCHEDULING.md`](SCHEDULING.md) | **v4** Concurrency and scheduling |
+| [`ECONOMICS.md`](ECONOMICS.md) | **v4** Performance budgets |
+| [`GOVERNANCE.md`](GOVERNANCE.md) | Authority, approval gates |
+| [`OBSERVABILITY.md`](OBSERVABILITY.md) | Traces, metrics, dashboards |
+| [`OPERATIONS.md`](OPERATIONS.md) | How to run, debug, extend |
+| [`MIGRATION.md`](MIGRATION.md) | **v4** v3→v4 migration |
+| [`TESTING.md`](TESTING.md) | Testing philosophy |
+| [`EVALS.md`](EVALS.md) | Evaluation methodology |
+| [`CHANGELOG.md`](CHANGELOG.md) | Version history |
+| [`CONTRIBUTING.md`](CONTRIBUTING.md) | Agent authoring |
 
-Created by [The Vibe Coder](https://x.com/quantumaidev) — Your guide to building with AI agents
+---
 
-📚 [Learn more at AIAgentsKit.com](https://www.aiagentskit.com) | ⭐ [Star this repo](../../stargazers) | [⬆ Back to Top](#-claude-agents-library)
+## Control Layer (14 agents)
 
-</div>
+| Agent | Role |
+|-------|------|
+| [Orchestrator](orchestration/orchestrator.md) | Intake + classification + dispatch |
+| [Planner](orchestration/planner.md) | Typed Plan decomposition |
+| [Validator](orchestration/validator.md) | Schema + reference + capability checks |
+| [Governor](orchestration/governor.md) | Policy enforcement + delegation tokens |
+| [Scheduler](orchestration/scheduler.md) | **v4** Priority queues + concurrency + deadlock |
+| [Supervisor](orchestration/supervisor.md) | Runtime monitor + recovery |
+| [Critic](orchestration/critic.md) | Quality review + evidence audit |
+| [Synthesizer](orchestration/synthesizer.md) | Multi-agent aggregation |
+| [Compensator](orchestration/compensator.md) | **v4** Saga compensation |
+| [Retriever](orchestration/retriever.md) | Ranked retrieval |
+| [Context Curator](orchestration/context-curator.md) | Working context management |
+| [Memory](orchestration/memory.md) | 4-tier typed memory + provenance |
+| [Trace Logger](orchestration/trace-logger.md) | Append-only audit log |
+| [Incident Reviewer](orchestration/incident-reviewer.md) | Blameless post-mortems |
+
+---
+
+## Execution Layer (34 agents, 7 categories)
+
+- **Engineering**: AI Engineer ★, Backend Architect ★, DevOps Automator, Frontend Developer, Mobile App Builder, Rapid Prototyper
+- **Design**: Brand Guardian, UI Designer, UX Researcher, Visual Storyteller, Whimsy Injector
+- **Marketing**: App Store Optimizer, Content Creator, Growth Hacker ★, Instagram Curator, Reddit Community Builder, TikTok Strategist, X/Twitter Strategist
+- **Product**: Feedback Synthesizer ★, Sprint Prioritizer, Trend Researcher
+- **Project Management**: Experiment Tracker, Project Shipper, Studio Producer
+- **Studio Operations**: Analytics Reporter ★, Finance Tracker, Infrastructure Maintainer, Legal Compliance Checker ★, Support Responder ★
+- **Testing**: API Tester, Performance Benchmarker, Test Results Analyzer, Tool Evaluator, Workflow Optimizer
+
+★ = Upgraded to v4 exemplar structure (Decision Policy, Confidence Model, Evidence Requirements, Escalation Triggers, Anti-Patterns, Capabilities).
+
+Remaining 27 domain agents operate under v3 compat mode; upgrade incrementally per `MIGRATION.md`.
+
+---
+
+## Protocol at a Glance
+
+Every TaskRequest carries typed fields (schemas/task-request.schema.json) including `objective`, `success_criteria`, `budget.mode`, `capabilities` (inherited least-privilege), `escalation_policy`.
+
+Every TaskResponse carries `status` (one of 7 terminal enum values), `deliverables`, `success_criteria_met`, `confidence {level, basis, evidence}`, `provenance`, `lifecycle_transition`, and optional `compensation_available`.
+
+Every claim has a ProvenanceRecord tying it to cited sources with authority weights.
+
+Every gated action (publish, spend, modify-production, delete-data, make-claim, etc.) requires a Governor PolicyDecision before execution.
+
+---
+
+## Lifecycle at a Glance
+
+```
+ created → validated → queued → dispatched → in_progress ─┬→ approved → completed
+                                                          ├→ partially_completed
+                                                          ├→ blocked → queued (retry)
+                                                          ├→ escalated
+                                                          ├→ needs_revision → queued
+                                                          └→ failed
+                                                                   ↓
+                                                              archived
+```
+
+17 states, enforced transitions. Violations emit `lifecycle.illegal-transition` (critical). Dwell timeouts per state. Lineage: workflow_id → trace_id → root task_id → parent/predecessor task_ids.
+
+---
+
+## Failure Taxonomy at a Glance
+
+40+ typed failures across 7 categories (INPUT, EXECUTION, POLICY, DEPENDENCY, INTEGRITY, REVIEW, OPERATOR), each with detection mechanism, severity, retryability, and recovery path. Supervisor maps every terminal non-`complete` state through the taxonomy to the correct recovery.
+
+---
+
+## Versioning
+
+| Version | Date | Highlight |
+|---------|------|-----------|
+| 1.0 | 2025-01 | 28 agents library |
+| 2.0 | 2026-04 | Orchestration layer + v2 agent structure |
+| 3.0 | 2026-04 | Typed protocol + 12 control agents + 4-tier memory |
+| **4.0** | **2026-04** | **Lifecycle + execution semantics + capabilities + provenance + failures + scheduling + saga** |
+
+v4 is backwards-compatible with v3 via Validator compat mode. See [`MIGRATION.md`](MIGRATION.md).
+
+---
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md) for the v4 agent template + review process. Every new agent requires: `capabilities:` block, Decision Policy, Confidence Model, Evidence Requirements, Escalation Triggers, Anti-Patterns, ≥ 3 eval cases.

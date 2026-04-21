@@ -1,0 +1,157 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/task-response.schema.json",
+  "title": "TaskResponse",
+  "description": "Canonical response envelope. Every agent MUST return this shape (or an Escalation). Validated by Validator before the Orchestrator consumes it.",
+  "type": "object",
+  "required": [
+    "task_id",
+    "responding_agent",
+    "status",
+    "confidence",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": { "const": "3.0" },
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-\\d{8}-[A-Z0-9]{4,8}$"
+    },
+    "responding_agent": { "type": "string" },
+    "status": {
+      "enum": [
+        "complete",
+        "partial",
+        "blocked",
+        "needs-clarification",
+        "escalated",
+        "refused",
+        "failed"
+      ],
+      "description": "complete = all success criteria met; partial = some met, some explicit gaps; blocked = cannot proceed without external input; needs-clarification = ambiguity exceeded threshold; escalated = handed to another agent; refused = violated governance policy; failed = unrecoverable error."
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "One paragraph synthesis of what was produced. Reader must understand state without reading deliverables."
+    },
+    "deliverables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["kind", "content"],
+        "properties": {
+          "kind": { "enum": ["text", "code", "schema", "decision", "report", "diagram", "config", "file-ref"] },
+          "name": { "type": "string" },
+          "content": { "type": "string", "description": "Inline content OR a reference to a stored artifact." },
+          "schema_ref": { "type": "string" }
+        }
+      }
+    },
+    "success_criteria_met": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["criterion", "met"],
+        "properties": {
+          "criterion": { "type": "string" },
+          "met": { "type": "boolean" },
+          "evidence": { "type": "string", "description": "How this was verified." }
+        }
+      },
+      "description": "Agent MUST check each success criterion from the request and return this array."
+    },
+    "assumptions_made": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assumption", "impact_if_wrong"],
+        "properties": {
+          "assumption": { "type": "string" },
+          "impact_if_wrong": { "type": "string" },
+          "source": { "enum": ["request-declared", "inferred-from-context", "domain-default"] }
+        }
+      }
+    },
+    "unresolved_questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["question", "blocks"],
+        "properties": {
+          "question": { "type": "string" },
+          "blocks": { "type": "array", "items": { "type": "string" }, "description": "Which deliverables this blocks." },
+          "needs_answer_from": { "enum": ["user", "agent", "external-system", "sme"] },
+          "suggested_default": { "type": "string" }
+        }
+      }
+    },
+    "risks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["risk", "severity"],
+        "properties": {
+          "risk": { "type": "string" },
+          "severity": { "enum": ["critical", "high", "medium", "low"] },
+          "likelihood": { "enum": ["certain", "likely", "possible", "unlikely"] },
+          "mitigation": { "type": "string" }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "required": ["level", "basis"],
+      "properties": {
+        "level": { "enum": ["high", "medium", "low"] },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "basis": {
+          "enum": [
+            "verified-by-execution",
+            "grounded-in-cited-sources",
+            "grounded-in-working-memory",
+            "domain-expertise-only",
+            "inference-with-assumptions",
+            "best-guess"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Specific citations, test results, or data points supporting the output."
+        }
+      }
+    },
+    "next_recommended_action": {
+      "type": "object",
+      "properties": {
+        "action": { "type": "string" },
+        "target_agent": { "type": "string" },
+        "reason": { "type": "string" }
+      }
+    },
+    "budget_used": {
+      "type": "object",
+      "properties": {
+        "tokens_in": { "type": "integer" },
+        "tokens_out": { "type": "integer" },
+        "wall_seconds": { "type": "number" },
+        "subtasks_spawned": { "type": "integer" },
+        "retries": { "type": "integer" }
+      }
+    },
+    "trace_events_emitted": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Trace event IDs emitted during this task, for audit."
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "completed_at": { "type": "string", "format": "date-time" },
+        "agent_version": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

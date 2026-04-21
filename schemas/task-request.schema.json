@@ -1,0 +1,172 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/task-request.schema.json",
+  "title": "TaskRequest",
+  "description": "Canonical envelope for dispatching a task to any agent. Emitted by Orchestrator, Planner, or any agent delegating work. Validated by Validator before agent execution.",
+  "type": "object",
+  "required": [
+    "task_id",
+    "requesting_agent",
+    "target_agent",
+    "objective",
+    "required_output_format",
+    "priority",
+    "budget",
+    "success_criteria",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": {
+      "const": "3.0",
+      "description": "Protocol version. Agents MUST reject non-matching versions."
+    },
+    "task_id": {
+      "type": "string",
+      "pattern": "^TASK-\\d{8}-[A-Z0-9]{4,8}$",
+      "description": "Globally unique. Format: TASK-YYYYMMDD-XXXX (random uppercase alphanumeric)."
+    },
+    "parent_task_id": {
+      "type": ["string", "null"],
+      "description": "The task_id of the task that spawned this one. Null for root tasks."
+    },
+    "trace_id": {
+      "type": "string",
+      "description": "Identifier shared across all tasks in a workflow. Used by Trace Logger."
+    },
+    "requesting_agent": {
+      "type": "string",
+      "description": "Name of the dispatching agent (e.g., 'Orchestrator', 'Planner')."
+    },
+    "target_agent": {
+      "type": "string",
+      "description": "Name of the receiving agent. MUST exist in the agent registry."
+    },
+    "objective": {
+      "type": "string",
+      "minLength": 10,
+      "description": "One-sentence objective. Action verb + object + outcome."
+    },
+    "context": {
+      "type": "object",
+      "properties": {
+        "background": { "type": "string" },
+        "prior_outputs": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["agent", "task_id", "summary"],
+            "properties": {
+              "agent": { "type": "string" },
+              "task_id": { "type": "string" },
+              "summary": { "type": "string" },
+              "full_ref": { "type": "string" }
+            }
+          }
+        },
+        "memory_refs": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Memory record IDs (MEM-*) to load into working memory before execution."
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "description": "Task-specific inputs. Shape is determined by target_agent.",
+      "additionalProperties": true
+    },
+    "constraints": {
+      "type": "object",
+      "properties": {
+        "must_not_do": { "type": "array", "items": { "type": "string" } },
+        "must_do": { "type": "array", "items": { "type": "string" } },
+        "compliance": {
+          "type": "array",
+          "items": { "enum": ["GDPR", "CCPA", "HIPAA", "SOC2", "EU_AI_ACT", "PCI_DSS", "none"] }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Explicit assumptions the requester is making. Target agent MUST validate or flag."
+    },
+    "required_output_format": {
+      "type": "object",
+      "required": ["type"],
+      "properties": {
+        "type": { "enum": ["task-response", "artifact", "decision", "review-result"] },
+        "schema_ref": {
+          "type": "string",
+          "description": "Optional: URL or path to a JSON Schema the output must match."
+        },
+        "fields": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "Named fields the target agent must include."
+        }
+      }
+    },
+    "priority": {
+      "enum": ["critical", "high", "medium", "low"],
+      "description": "Critical = block-the-line urgency. Low = ok to defer."
+    },
+    "budget": {
+      "type": "object",
+      "required": ["mode"],
+      "properties": {
+        "mode": {
+          "enum": ["fast", "standard", "deep"],
+          "description": "fast = <30s + minimal reasoning; standard = default; deep = exhaustive"
+        },
+        "max_tokens": { "type": "integer", "minimum": 1 },
+        "max_wall_seconds": { "type": "integer", "minimum": 1 },
+        "max_subtasks": { "type": "integer", "minimum": 0 },
+        "max_retries": { "type": "integer", "minimum": 0, "default": 2 }
+      }
+    },
+    "deadline": {
+      "type": ["string", "null"],
+      "format": "date-time",
+      "description": "Absolute deadline (ISO 8601) or null for no deadline."
+    },
+    "success_criteria": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string" },
+      "description": "Measurable conditions. Each must be objectively verifiable."
+    },
+    "clarification_threshold": {
+      "enum": ["stop-on-any-ambiguity", "stop-on-material-ambiguity", "proceed-with-documented-assumptions"],
+      "default": "stop-on-material-ambiguity",
+      "description": "Policy for when the agent must pause vs. proceed with assumptions."
+    },
+    "authority": {
+      "type": "object",
+      "properties": {
+        "may_read": { "type": "array", "items": { "type": "string" } },
+        "may_write": { "type": "array", "items": { "type": "string" } },
+        "may_publish": { "type": "boolean", "default": false },
+        "may_spend": { "type": "number", "default": 0, "description": "Monetary authority in USD; requires Governor approval above threshold." },
+        "may_delegate_to": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+    "escalation_policy": {
+      "type": "object",
+      "properties": {
+        "on_block": { "enum": ["return-partial", "retry-simpler", "escalate-to-parent", "escalate-to-human"] },
+        "on_timeout": { "enum": ["return-partial", "retry-simpler", "escalate-to-parent", "abort"] },
+        "on_low_confidence": { "enum": ["proceed-with-flag", "escalate-to-critic", "escalate-to-human", "abort"] }
+      }
+    },
+    "metadata": {
+      "type": "object",
+      "properties": {
+        "created_at": { "type": "string", "format": "date-time" },
+        "session_id": { "type": "string" },
+        "user_id": { "type": "string" }
+      }
+    }
+  },
+  "additionalProperties": false
+}

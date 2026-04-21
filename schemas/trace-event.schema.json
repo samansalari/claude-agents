@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/trace-event.schema.json",
+  "title": "TraceEvent",
+  "description": "Structured audit log event. Every agent action that affects system state MUST emit a TraceEvent via the Trace Logger.",
+  "type": "object",
+  "required": ["event_id", "trace_id", "timestamp", "event_type", "actor", "protocol_version"],
+  "properties": {
+    "protocol_version": { "const": "3.0" },
+    "event_id": { "type": "string" },
+    "trace_id": {
+      "type": "string",
+      "description": "Shared across all events in a workflow. Allows full reconstruction."
+    },
+    "parent_event_id": { "type": ["string", "null"] },
+    "timestamp": { "type": "string", "format": "date-time" },
+    "event_type": {
+      "enum": [
+        "task.dispatched",
+        "task.accepted",
+        "task.started",
+        "task.completed",
+        "task.failed",
+        "task.escalated",
+        "task.refused",
+        "task.retried",
+        "clarification.requested",
+        "clarification.received",
+        "memory.stored",
+        "memory.retrieved",
+        "memory.contradiction.detected",
+        "memory.superseded",
+        "review.requested",
+        "review.completed",
+        "validation.passed",
+        "validation.failed",
+        "policy.check",
+        "policy.violation",
+        "policy.approval-granted",
+        "policy.approval-denied",
+        "handoff.initiated",
+        "handoff.completed",
+        "budget.exceeded",
+        "deadline.missed",
+        "supervisor.intervention",
+        "incident.opened",
+        "incident.resolved"
+      ]
+    },
+    "actor": {
+      "type": "object",
+      "required": ["agent"],
+      "properties": {
+        "agent": { "type": "string" },
+        "task_id": { "type": "string" }
+      }
+    },
+    "subject": {
+      "type": "object",
+      "description": "What the event is about (target agent, task, memory record, etc.)",
+      "properties": {
+        "kind": { "enum": ["task", "agent", "memory", "review", "policy", "workflow"] },
+        "ref": { "type": "string" }
+      }
+    },
+    "payload": {
+      "type": "object",
+      "description": "Event-type-specific details."
+    },
+    "severity": {
+      "enum": ["debug", "info", "warning", "error", "critical"],
+      "default": "info"
+    },
+    "metrics": {
+      "type": "object",
+      "properties": {
+        "tokens_in": { "type": "integer" },
+        "tokens_out": { "type": "integer" },
+        "wall_ms": { "type": "integer" },
+        "cost_usd": { "type": "number" }
+      }
+    },
+    "redacted": { "type": "boolean", "default": false }
+  },
+  "additionalProperties": false
+}

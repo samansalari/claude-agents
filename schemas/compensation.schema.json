@@ -1,0 +1,97 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/compensation.schema.json",
+  "title": "CompensationRecord",
+  "description": "Records a compensation action per EXECUTION.md §E. Produced by the Compensator agent.",
+  "type": "object",
+  "required": [
+    "compensation_id",
+    "original_task_id",
+    "original_effect_id",
+    "kind",
+    "procedure_ref",
+    "outcome",
+    "applied_by",
+    "applied_at",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": { "const": "4.0" },
+    "compensation_id": {
+      "type": "string",
+      "pattern": "^COMP-[A-Z0-9]{8,}$"
+    },
+    "original_task_id": {
+      "type": "string",
+      "description": "The task whose effect is being compensated"
+    },
+    "original_effect_id": {
+      "type": "string",
+      "description": "Specific effect within the task being compensated"
+    },
+    "trigger": {
+      "enum": [
+        "downstream-failure",
+        "workflow-cancellation",
+        "policy-violation-post-commit",
+        "incident-driven",
+        "human-request"
+      ]
+    },
+    "kind": {
+      "enum": ["reversible", "forward-fix", "documented-only"]
+    },
+    "procedure_ref": {
+      "type": "string",
+      "description": "Named procedure referenced by original agent's capability.compensation"
+    },
+    "procedure_detail": { "type": "string" },
+    "outcome": {
+      "enum": ["succeeded", "partial", "failed", "skipped"]
+    },
+    "outcome_detail": { "type": "string" },
+    "idempotency_key": {
+      "type": "string",
+      "description": "Hash used to dedupe repeated compensation requests"
+    },
+    "side_effects_of_compensation": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Effects introduced by the compensation itself (e.g., a retraction email)"
+    },
+    "requires_approval": { "type": "boolean", "default": false },
+    "approval_by": {
+      "type": ["string", "null"],
+      "description": "Human approver if required"
+    },
+    "approval_at": { "type": ["string", "null"], "format": "date-time" },
+    "cost_incurred_usd": { "type": "number" },
+    "applied_by": {
+      "type": "object",
+      "properties": {
+        "agent": { "type": "string", "const": "Compensator" },
+        "compensation_task_id": { "type": "string" }
+      }
+    },
+    "applied_at": { "type": "string", "format": "date-time" },
+    "verification": {
+      "type": "object",
+      "description": "Evidence that compensation was effective",
+      "properties": {
+        "verified": { "type": "boolean" },
+        "verification_method": { "type": "string" },
+        "verified_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "chain": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "If compensation is part of a saga compensation chain, the other compensation_ids"
+    },
+    "trace_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    }
+  },
+  "additionalProperties": false
+}

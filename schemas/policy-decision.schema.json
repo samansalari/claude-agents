@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/policy-decision.schema.json",
+  "title": "PolicyDecision",
+  "description": "Emitted by Governor in response to a PolicyCheck request. Determines whether a proposed action is allowed.",
+  "type": "object",
+  "required": ["decision_id", "request_ref", "action_class", "verdict", "protocol_version"],
+  "properties": {
+    "protocol_version": { "const": "3.0" },
+    "decision_id": { "type": "string" },
+    "request_ref": { "type": "string", "description": "task_id or event_id of the action being checked." },
+    "requesting_agent": { "type": "string" },
+    "action_class": {
+      "enum": [
+        "read-internal",
+        "write-internal",
+        "publish-external",
+        "send-message",
+        "spend-money",
+        "delete-data",
+        "call-external-api",
+        "modify-production",
+        "access-pii",
+        "make-legal-claim",
+        "make-financial-claim",
+        "make-medical-claim",
+        "make-product-decision",
+        "commit-code"
+      ]
+    },
+    "action_detail": { "type": "string" },
+    "verdict": {
+      "enum": ["allow", "allow-with-conditions", "deny", "require-human-approval", "require-critic-review"]
+    },
+    "conditions": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Conditions the requester must meet if verdict is allow-with-conditions."
+    },
+    "reason": { "type": "string" },
+    "applicable_policies": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Policy IDs from GOVERNANCE.md."
+    },
+    "human_approver": {
+      "type": ["string", "null"],
+      "description": "Role required to approve, if verdict is require-human-approval."
+    },
+    "expires_at": { "type": "string", "format": "date-time" },
+    "created_at": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}

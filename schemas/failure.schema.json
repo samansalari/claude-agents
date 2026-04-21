@@ -1,0 +1,158 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/failure.schema.json",
+  "title": "FailureRecord",
+  "description": "Structured failure classification per FAILURES.md taxonomy.",
+  "type": "object",
+  "required": [
+    "failure_id",
+    "task_id",
+    "category",
+    "type",
+    "severity",
+    "detection_stage",
+    "retryable",
+    "detected_by",
+    "detected_at",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": { "const": "4.0" },
+    "failure_id": {
+      "type": "string",
+      "pattern": "^FAIL-[A-Z0-9]{8,}$"
+    },
+    "task_id": { "type": "string" },
+    "category": {
+      "enum": ["input", "execution", "policy", "dependency", "integrity", "review", "operator"]
+    },
+    "type": {
+      "enum": [
+        "schema-violation",
+        "missing-required-field",
+        "invalid-enum-value",
+        "reference-not-found",
+        "budget-incoherent",
+        "operator-ambiguity",
+        "protocol-version-mismatch",
+        "timeout-no-response",
+        "timeout-partial-progress",
+        "agent-crashed",
+        "budget-exhausted-tokens",
+        "budget-exhausted-wall",
+        "deadlock-detected",
+        "livelock-detected",
+        "tool-failure-retryable",
+        "tool-failure-hard",
+        "malformed-own-output",
+        "insufficient-authority",
+        "governance-denial",
+        "missing-evidence-for-claim",
+        "claim-evidence-mismatch",
+        "stale-evidence-cited",
+        "delegation-token-expired",
+        "emergency-stop-active",
+        "capability-abuse-detected",
+        "missing-upstream-output",
+        "failed-upstream",
+        "external-service-down",
+        "external-rate-limit-hit",
+        "circular-dependency",
+        "contradictory-evidence",
+        "contradictory-memory",
+        "provenance-cycle-detected",
+        "provenance-orphan-claim",
+        "memory-corruption",
+        "trace-gap",
+        "invariant-violation",
+        "review-revise",
+        "review-blocked",
+        "review-escalate",
+        "synthesis-unresolvable-conflict",
+        "synthesis-contributor-failure",
+        "operator-timeout-no-clarification",
+        "operator-cancellation",
+        "operator-override-without-rationale",
+        "human-approver-unavailable",
+        "never-hide-violation",
+        "retry-exhausted",
+        "revision-exhausted"
+      ]
+    },
+    "severity": {
+      "enum": ["minor", "moderate", "significant", "severe"]
+    },
+    "detection_stage": {
+      "enum": ["static", "pre-dispatch", "runtime", "post-hoc"]
+    },
+    "retryable": {
+      "enum": ["yes", "no", "conditional"]
+    },
+    "retry_attempts_used": { "type": "integer", "minimum": 0, "default": 0 },
+    "compensation_required": { "type": "boolean", "default": false },
+    "compensation_applied": { "type": "boolean", "default": false },
+    "state_snapshot": {
+      "type": "object",
+      "properties": {
+        "completed_parts": { "type": "array", "items": { "type": "string" } },
+        "blocked_parts": { "type": "array", "items": { "type": "string" } },
+        "side_effects_committed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "effect_id": { "type": "string" },
+              "description": { "type": "string" },
+              "compensator_procedure_ref": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "root_cause_hypothesis": {
+      "type": "string",
+      "description": "Agent's best-guess root cause at failure time"
+    },
+    "contributing_factors": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "recovery_attempted": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "kind": { "type": "string" },
+          "at": { "type": "string", "format": "date-time" },
+          "outcome": { "enum": ["succeeded", "failed", "partial"] }
+        }
+      }
+    },
+    "recommended_next_action": {
+      "enum": [
+        "retry_same",
+        "retry_simpler",
+        "retry_new_id",
+        "replan",
+        "redispatch_sibling",
+        "compensate_and_abort",
+        "pause_workflow",
+        "escalate_governor",
+        "escalate_human",
+        "abort_workflow"
+      ]
+    },
+    "trace_refs": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "detected_by": { "type": "string" },
+    "detected_at": { "type": "string", "format": "date-time" },
+    "related_incident_id": { "type": ["string", "null"] },
+    "metadata": {
+      "type": "object",
+      "additionalProperties": true
+    }
+  },
+  "additionalProperties": false
+}

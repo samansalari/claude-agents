@@ -1,0 +1,113 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/task-lifecycle.schema.json",
+  "title": "TaskLifecycle",
+  "description": "State transition record per LIFECYCLE.md. Attached to TaskResponse and emitted as TraceEvent payload.",
+  "type": "object",
+  "required": ["task_id", "from_state", "to_state", "transition_at", "responsible_agent", "protocol_version"],
+  "properties": {
+    "protocol_version": { "const": "4.0" },
+    "task_id": { "type": "string" },
+    "from_state": {
+      "enum": [
+        "created",
+        "validated",
+        "queued",
+        "planned",
+        "dispatched",
+        "in_progress",
+        "blocked",
+        "partially_completed",
+        "awaiting_review",
+        "needs_revision",
+        "approved",
+        "escalated",
+        "completed",
+        "failed",
+        "cancelled",
+        "archived",
+        "needs_clarification"
+      ]
+    },
+    "to_state": {
+      "enum": [
+        "created",
+        "validated",
+        "queued",
+        "planned",
+        "dispatched",
+        "in_progress",
+        "blocked",
+        "partially_completed",
+        "awaiting_review",
+        "needs_revision",
+        "approved",
+        "escalated",
+        "completed",
+        "failed",
+        "cancelled",
+        "archived",
+        "needs_clarification"
+      ]
+    },
+    "transition_at": { "type": "string", "format": "date-time" },
+    "responsible_agent": { "type": "string" },
+    "trigger": {
+      "enum": [
+        "agent-response",
+        "validator-pass",
+        "validator-fail",
+        "scheduler-dispatch",
+        "supervisor-intervention",
+        "critic-verdict",
+        "governor-decision",
+        "human-action",
+        "timeout",
+        "cascade",
+        "workflow-cancelled",
+        "retention-elapsed"
+      ]
+    },
+    "trigger_detail": { "type": "string" },
+    "required_artifacts_present": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "required_artifacts_missing": {
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "legal": {
+      "type": "boolean",
+      "description": "Whether the transition is permitted by the lifecycle state machine"
+    },
+    "invariant_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "invariant_id": { "type": "string" },
+          "passed": { "type": "boolean" },
+          "detail": { "type": "string" }
+        }
+      }
+    },
+    "attempt_counter": { "type": "integer", "minimum": 0 },
+    "revision_counter": { "type": "integer", "minimum": 0 },
+    "dwell_ms": {
+      "type": ["integer", "null"],
+      "description": "Milliseconds spent in from_state"
+    },
+    "stale": { "type": "boolean", "default": false },
+    "lineage": {
+      "type": "object",
+      "properties": {
+        "workflow_id": { "type": "string" },
+        "trace_id": { "type": "string" },
+        "parent_task_id": { "type": ["string", "null"] },
+        "predecessor_task_id": { "type": ["string", "null"] }
+      }
+    }
+  },
+  "additionalProperties": false
+}

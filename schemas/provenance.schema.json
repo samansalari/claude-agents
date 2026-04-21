@@ -1,0 +1,151 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/provenance.schema.json",
+  "title": "ProvenanceRecord",
+  "description": "Traces a claim, decision, or synthesized output to its sources. Required for every claim per PROVENANCE.md.",
+  "type": "object",
+  "required": [
+    "provenance_id",
+    "artifact_kind",
+    "artifact_ref",
+    "introduced_by",
+    "introduced_at",
+    "confidence",
+    "protocol_version"
+  ],
+  "properties": {
+    "protocol_version": { "const": "4.0" },
+    "provenance_id": {
+      "type": "string",
+      "pattern": "^PRV-[A-Z0-9]{8,}$"
+    },
+    "artifact_kind": {
+      "enum": ["claim", "decision", "synthesized", "memory-record", "review", "evidence"]
+    },
+    "artifact_ref": {
+      "type": "string",
+      "description": "ID of the artifact this provenance describes"
+    },
+    "introduced_by": {
+      "type": "object",
+      "required": ["agent", "task_id"],
+      "properties": {
+        "agent": { "type": "string" },
+        "task_id": { "type": "string" }
+      }
+    },
+    "introduced_at": { "type": "string", "format": "date-time" },
+    "claim_text": {
+      "type": ["string", "null"],
+      "description": "For artifact_kind=claim, the exact claim text"
+    },
+    "claim_type": {
+      "type": ["string", "null"],
+      "enum": ["fact", "decision", "estimation", "policy", "future", null]
+    },
+    "supporting_evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["evidence_id", "kind", "authority_weight"],
+        "properties": {
+          "evidence_id": { "type": "string" },
+          "kind": {
+            "enum": [
+              "verified-by-execution",
+              "decision-log-entry",
+              "semantic-memory",
+              "cited-external-source",
+              "critic-approved",
+              "sme-attestation",
+              "episodic-memory",
+              "inference-chain",
+              "best-guess"
+            ]
+          },
+          "authority_weight": { "type": "number", "minimum": 0, "maximum": 1 },
+          "cited_location": { "type": "string", "description": "Section/line/URL fragment" },
+          "cited_at": { "type": "string", "format": "date-time" }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["assumption", "impact_if_wrong"],
+        "properties": {
+          "assumption": { "type": "string" },
+          "impact_if_wrong": { "type": "string" },
+          "source": { "enum": ["explicit", "inferred-from-context", "domain-default"] }
+        }
+      }
+    },
+    "confidence": {
+      "type": "object",
+      "required": ["level", "basis"],
+      "properties": {
+        "level": { "enum": ["high", "medium", "low"] },
+        "basis": {
+          "enum": [
+            "verified-by-execution",
+            "grounded-in-cited-sources",
+            "grounded-in-working-memory",
+            "domain-expertise-only",
+            "inference-with-assumptions",
+            "best-guess"
+          ]
+        },
+        "score": { "type": "number", "minimum": 0, "maximum": 1 },
+        "computed_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "supersedes": {
+      "type": ["string", "null"],
+      "description": "provenance_id this record supersedes (if any)"
+    },
+    "superseded_by": {
+      "type": ["string", "null"]
+    },
+    "supersession_reason": {
+      "type": ["string", "null"],
+      "description": "Required when supersedes is non-null. States what changed."
+    },
+    "supersession_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    },
+    "freshness": {
+      "type": "object",
+      "properties": {
+        "first_observed": { "type": "string", "format": "date-time" },
+        "last_verified": { "type": "string", "format": "date-time" },
+        "decay_policy": {
+          "enum": ["none", "slow", "medium", "fast", "immediate"]
+        },
+        "half_life_days": { "type": ["integer", "null"] },
+        "stale_at": { "type": ["string", "null"], "format": "date-time" }
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "with_provenance_id": { "type": "string" },
+          "resolution": { "enum": ["this-wins", "other-wins", "unresolved", "escalated"] },
+          "resolution_basis": { "type": "string" }
+        }
+      }
+    },
+    "rejected_in_favor_of": {
+      "type": ["string", "null"],
+      "description": "If this claim was rejected during Synthesizer conflict resolution, the winner's id"
+    },
+    "seal_hash": {
+      "type": ["string", "null"],
+      "description": "SHA-256 of the provenance DAG this record participated in (set at task sealing)"
+    }
+  },
+  "additionalProperties": false
+}

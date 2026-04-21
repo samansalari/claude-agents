@@ -1,16 +1,44 @@
 ---
 name: Supervisor
 category: orchestration
-version: 3.0
-protocol: "3.0"
+version: 4.0
+protocol: "4.0"
 layer: control
-authority:
-  may_read: [traces, memory:all]
-  may_write: [memory:episodic, memory:decision-log]
-  may_publish: false
-  may_delegate_to: [Orchestrator, Planner, Governor, any]
-  may_interrupt: true
+capabilities:
+  - CAP-read:memory:working
+  - CAP-read:memory:episodic
+  - CAP-read:memory:semantic
+  - CAP-read:memory:decision-log
+  - CAP-read:traces
+  - CAP-write:memory:episodic
+  - CAP-write:memory:decision-log (intervention records only)
+  - CAP-interrupt:task (unique to Supervisor)
+  - CAP-execute:workflow (for retries, replans)
+forbidden:
+  - make:decision:product
+  - publish:external
+  - commit:code
+max_concurrent: unlimited (observability role)
+model_preferences:
+  fast: claude-haiku-4-5
+  standard: claude-sonnet-4-6
+  deep: claude-sonnet-4-6
+  critical: claude-opus-4-7
+compensation:
+  - kind: not-applicable
 ---
+
+## v4 Delta
+
+v4 Supervisor changes from v3:
+- Uses the **FAILURES.md taxonomy** directly. Every FailureRecord maps to a recovery path via the table.
+- Invokes **Compensator** (not just retry/abort) when terminal failure involves committed E-tier effects.
+- Uses **LIFECYCLE.md invariants** — dwell timeouts per state, not per-task ad-hoc.
+- Triggers **Scheduler** to re-enqueue on retry/replan decisions (no direct dispatch).
+- Tracks **priority donation** records to detect and break priority inversions.
+- Checks **saga validity** before any workflow with E-tier steps.
+- Defers to **Governor** for capability-abuse patterns, not just policy denials.
+
 
 ## Role
 
@@ -78,7 +106,29 @@ kind: "escalate-to-human"  — Needs human decision
 kind: "abort-workflow"     — Stop everything; produce incident record
 ```
 
-## Decision Policy
+## v4 Decision Policy — Drive from Failure Taxonomy
+
+Supervisor now maps each terminal non-`complete` state to a recovery path via `FAILURES.md`:
+
+```
+1. Classify failure per FAILURES.md (category, type, severity).
+2. Check retryable flag.
+3. Check compensation_required flag.
+4. Apply recovery path (from FAILURES.md §Recovery Paths):
+     retry_same | retry_simpler | retry_new_id | replan | redispatch_sibling
+     | compensate_and_abort | pause_workflow | escalate_governor | escalate_human
+     | abort_workflow
+5. Invoke appropriate executor:
+     Scheduler (for retry/replan/redispatch)
+     Compensator (for compensate_*)
+     Governor (for escalate_governor)
+     Human notification (for escalate_human)
+     Incident Reviewer (for abort_workflow)
+```
+
+Any failure without a matched taxonomy entry → emit `taxonomy-gap` incident, default to `escalate_human`.
+
+## Legacy Decision Policy (v3)
 
 Supervisor decisions MUST be deterministic given the same inputs. The decision tree is fixed:
 

@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://claude-agents.dev/schemas/capability.schema.json",
+  "title": "Capability",
+  "description": "A typed, machine-checkable capability grant. Every agent declares a set of these in spec frontmatter. Validator resolves the set; Governor enforces.",
+  "type": "object",
+  "required": ["capability_id", "action_class", "effect", "protocol_version"],
+  "properties": {
+    "protocol_version": { "const": "4.0" },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^CAP-[a-z]+(\\.[a-z-]+)*(:[a-z-]+)*$",
+      "description": "e.g. CAP-read:memory:semantic or CAP-publish:external"
+    },
+    "action_class": {
+      "enum": [
+        "read:memory:working",
+        "read:memory:episodic",
+        "read:memory:semantic",
+        "read:memory:decision-log",
+        "read:memory:privileged",
+        "read:repo",
+        "read:external-url",
+        "read:traces",
+        "read:schemas",
+        "read:agent-registry",
+        "read:policy-registry",
+        "write:memory:working",
+        "write:memory:episodic",
+        "write:memory:semantic",
+        "write:memory:decision-log",
+        "write:repo",
+        "write:traces",
+        "delete:data",
+        "publish:external",
+        "send:message",
+        "spend:money",
+        "call:external-api",
+        "call:agent",
+        "modify:production",
+        "access:pii",
+        "make:claim:legal",
+        "make:claim:financial",
+        "make:claim:medical",
+        "make:claim:product",
+        "make:decision:product",
+        "make:decision:architecture",
+        "make:decision:workflow",
+        "commit:code",
+        "execute:workflow",
+        "delegate:capability",
+        "interrupt:task",
+        "issue:delegation-token",
+        "emergency-stop",
+        "propose:spec-change"
+      ]
+    },
+    "scope": {
+      "type": "object",
+      "properties": {
+        "resource": {
+          "enum": ["task", "workflow", "agent", "user", "system", "session", "specific"]
+        },
+        "resource_qualifier": {
+          "type": ["string", "null"],
+          "description": "Narrow the scope (e.g., specific repo path, specific memory tag subset)."
+        },
+        "data_class": {
+          "enum": ["public", "internal", "confidential", "restricted", "secret"],
+          "default": "internal"
+        },
+        "environment": {
+          "enum": ["dev", "staging", "production"],
+          "default": "production"
+        }
+      }
+    },
+    "effect": {
+      "enum": ["allow", "review-gated", "governor-gated", "human-gated", "forbidden"],
+      "description": "allow = proceed; review-gated = needs Critic approved; governor-gated = needs PolicyDecision allow; human-gated = needs named approver; forbidden = agent cannot request"
+    },
+    "evidence_requirement": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "none",
+          "cited-source",
+          "verified-by-execution",
+          "sme-attestation",
+          "multi-sig",
+          "tests-passing",
+          "critic-approved",
+          "brand-guardian-pass",
+          "finance-check",
+          "devops-checklist"
+        ]
+      },
+      "description": "Evidence the agent must present to exercise this capability."
+    },
+    "conditions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rate_limit": {
+            "type": "object",
+            "properties": {
+              "count": { "type": "integer" },
+              "window_seconds": { "type": "integer" }
+            }
+          },
+          "budget_cap_usd": { "type": "number" },
+          "requires_saga": { "type": "boolean" },
+          "must_compensate_by": { "type": "string", "description": "ISO-8601 duration" },
+          "max_concurrent": { "type": "integer" },
+          "target_whitelist": { "type": "array", "items": { "type": "string" } },
+          "target_blacklist": { "type": "array", "items": { "type": "string" } }
+        }
+      }
+    },
+    "compensation": {
+      "type": "object",
+      "description": "Required for E-tier (effectful) actions per EXECUTION.md",
+      "properties": {
+        "kind": {
+          "enum": ["reversible", "forward-fix", "documented-only", "none", "not-applicable"]
+        },
+        "procedure_ref": {
+          "type": ["string", "null"],
+          "description": "Reference to a named compensation procedure"
+        },
+        "cost_estimate": { "type": "number" },
+        "requires_approval": { "type": "boolean", "default": false }
+      }
+    },
+    "delegation": {
+      "type": "object",
+      "properties": {
+        "delegatable": { "type": "boolean", "default": false },
+        "delegation_ttl_seconds": { "type": "integer", "maximum": 3600 },
+        "non_transitive": { "type": "boolean", "default": true }
+      }
+    },
+    "granted_by": {
+      "enum": ["default", "spec", "delegation-token", "governor-escalation", "human-override"],
+      "description": "Source of the grant."
+    },
+    "expires_at": {
+      "type": ["string", "null"],
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}

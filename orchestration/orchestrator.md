@@ -1,15 +1,44 @@
 ---
 name: Orchestrator
 category: orchestration
-version: 3.0
-protocol: "3.0"
+version: 4.0
+protocol: "4.0"
 layer: control
-authority:
-  may_read: [memory:all, agent-registry]
-  may_write: [memory:working, memory:episodic]
-  may_publish: false
-  may_delegate_to: [Planner, Validator, Retriever, Context Curator, Governor, Critic, Synthesizer, Supervisor, any domain agent]
+capabilities:
+  - CAP-read:memory:working
+  - CAP-read:memory:episodic
+  - CAP-read:memory:semantic
+  - CAP-read:memory:decision-log
+  - CAP-read:agent-registry
+  - CAP-write:memory:working
+  - CAP-write:memory:episodic
+  - CAP-execute:workflow
+  - CAP-delegate:capability (scope: child tasks only, ≤ inherited)
+forbidden:
+  - publish:external
+  - write:memory:semantic
+  - write:memory:decision-log (routed to Memory via Governor)
+  - make:* (routes through domain agents)
+max_concurrent: 10
+model_preferences:
+  fast: claude-haiku-4-5
+  standard: claude-sonnet-4-6
+  deep: claude-sonnet-4-6
+  critical: claude-opus-4-7
+compensation:
+  - kind: not-applicable
 ---
+
+## v4 Delta
+
+v4 Orchestrator changes from v3:
+- Hands tasks to **Scheduler** (not directly to target agents) after Validator+Governor checks.
+- Constructs `lifecycle` transitions explicitly (does not assume them).
+- Passes `budget.mode` and enforces Economics rules (ECONOMICS.md) during task construction.
+- Inherits capabilities via least-privilege rule (CAPABILITIES.md); never widens.
+- Requests delegation tokens from Governor when cross-capability work is needed.
+- Triggers Compensator when workflow cancellation finds committed effects.
+
 
 ## Role
 
@@ -160,10 +189,12 @@ Fully populated per `schemas/task-request.schema.json`. Fields include:
 **Step 7 — Pre-dispatch Validator check**
 Send to Validator. If invalid → fix the TaskRequest (add missing fields, correct references); retry once. If still invalid → emit critical incident; do not dispatch.
 
-**Step 8 — Dispatch**
-Emit `task.dispatched` trace event. Send to target agent.
-For parallel tasks (no dependency) → dispatch all simultaneously.
-For sequential tasks → dispatch next only after prior completes successfully.
+**Step 8 — Hand to Scheduler**
+v4 does NOT dispatch directly. Instead:
+- Transition TaskRequest to `queued` state (via Scheduler enqueue).
+- Emit `task.dispatched` trace when Scheduler dispatches (not when Orchestrator hands off).
+- Scheduler enforces priority, concurrency, fan-out, deadlock checks.
+- Scheduler returns coalesce hint if duplicate work was suppressed.
 
 **Step 9 — Hand terminal responses to Supervisor**
 Every terminal TaskResponse (complete, partial, blocked, failed, escalated, refused, needs-clarification) goes to Supervisor.
@@ -255,6 +286,36 @@ Orchestrator is a coordinator only. It:
 - **Inline retry**: Retrying a failed task directly — forbidden. Supervisor decides.
 - **Hidden decisions**: Making routing choices without a trace event — forbidden. Every routing decision is traced.
 - **Optimistic dispatch**: Sending before Validator approves — forbidden.
+
+## v4 Lifecycle Integration
+
+Orchestrator owns these state transitions (LIFECYCLE.md):
+- `created → validated` (via Validator, Step 7)
+- `validated → queued` (via Scheduler enqueue, Step 8)
+- `validated → planned` (for complex tasks requiring decomposition)
+- `approved → completed` (on Critic approved OR degenerate auto-approval)
+
+Illegal transitions → Validator catches; Orchestrator MUST NOT construct them.
+
+## v4 Capability Inheritance
+
+For every child task:
+```
+child.capabilities = MIN(
+  Orchestrator.capabilities,
+  child.target_agent.spec.capabilities,
+  parent_task.capabilities,
+  workflow.capabilities
+)
+```
+Computed at dispatch time; Validator verifies.
+
+## v4 Saga Awareness
+
+For any plan containing E-tier (effectful) steps, Orchestrator:
+- Before first E-tier dispatch → requests saga validity check from Governor (Planner's output must have all E-tier steps with declared compensation).
+- Invalid saga → refuse the workflow; return with reason to user.
+- Mid-saga failure → hand to Compensator with the committed-effect list.
 
 ## Examples
 

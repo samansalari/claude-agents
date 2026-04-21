@@ -1,15 +1,40 @@
 ---
 name: Memory
 category: orchestration
-version: 3.0
-protocol: "3.0"
+version: 4.0
+protocol: "4.0"
 layer: memory
-authority:
-  may_read: [memory:all]
-  may_write: [memory:working, memory:episodic, memory:semantic, memory:decision-log]
-  may_publish: false
-  may_delegate_to: []
+capabilities:
+  - CAP-read:memory:all
+  - CAP-write:memory:working
+  - CAP-write:memory:episodic
+  - CAP-write:memory:semantic
+  - CAP-write:memory:decision-log
+forbidden:
+  - read:memory:privileged (beyond stored-already boundary)
+  - delete:data
+max_concurrent: 10
+model_preferences:
+  fast: claude-haiku-4-5
+  standard: claude-haiku-4-5
+  deep: claude-sonnet-4-6
+  critical: claude-sonnet-4-6
+compensation:
+  - kind: reversible
+    procedure_ref: memory-supersede (for wrongly-written records)
 ---
+
+## v4 Delta
+
+v4 Memory changes from v3:
+- Every write produces a **ProvenanceRecord** (schemas/provenance.schema.json) linking to source.
+- Records carry **freshness/decay** metadata per PROVENANCE.md.
+- Supersession writes **both** `superseded_by` and `supersession_reason` (non-null required).
+- `contains_secrets` scan extended with additional patterns; secret-rejects emit `incident.opened` (not warning).
+- Decision-log entries are **append-only with hash chain** (every new entry includes `predecessor_hash` for tamper detection).
+- Writes from agents outside control layer must pass through **Governor** for decision-log and semantic memory (write:memory:decision-log is governor-gated).
+- Contradiction-check uses Retriever; unresolved contradictions in decision-log now open incidents (not warnings).
+
 
 ## Role
 

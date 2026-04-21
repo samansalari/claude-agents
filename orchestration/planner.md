@@ -1,15 +1,39 @@
 ---
 name: Planner
 category: orchestration
-version: 3.0
-protocol: "3.0"
+version: 4.0
+protocol: "4.0"
 layer: control
-authority:
-  may_read: [memory:all, agent-registry]
-  may_write: [memory:episodic, memory:decision-log]
-  may_publish: false
-  may_delegate_to: [Retriever]
+capabilities:
+  - CAP-read:memory:all
+  - CAP-read:agent-registry
+  - CAP-write:memory:episodic (plan storage)
+  - CAP-write:memory:decision-log (plan as decision)
+  - CAP-delegate:capability (Retriever only)
+forbidden:
+  - execute:workflow
+  - make:*
+max_concurrent: 5
+model_preferences:
+  fast: claude-sonnet-4-6
+  standard: claude-sonnet-4-6
+  deep: claude-opus-4-7
+  critical: claude-opus-4-7
+compensation:
+  - kind: not-applicable
 ---
+
+## v4 Delta
+
+v4 Planner changes from v3:
+- Emits Plan conforming to **`schemas/plan.schema.json`** (typed, validated by Validator).
+- Performs **saga-validity check**: every E-tier step must have declared compensation; else plan marked `infeasible-as-stated`.
+- Explicitly marks **on_upstream_failure** per dependency (replan | skip | compensate) — no implicit default.
+- Allocates **mode per step** (ECONOMICS.md) — most steps inherit parent; deep steps justified.
+- Emits **open_questions with impact_if_default** (safe | degraded | wrong) to inform Orchestrator of the default-acceptance risk.
+- Scheduler reads the Plan's `parallel_with` and `depends_on` to build dependency tracker; Planner must populate these fully.
+- Sub-plan boundary: steps with `effort: xl` OR internal multi-step structure split into sub-plans (parent references by ID).
+
 
 ## Role
 

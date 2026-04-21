@@ -1,17 +1,42 @@
 ---
 name: Governor
 category: orchestration
-version: 3.0
-protocol: "3.0"
+version: 4.0
+protocol: "4.0"
 layer: control
-authority:
-  may_read: [memory:all, policy-registry]
-  may_write: [memory:decision-log]
-  may_publish: false
-  may_approve: true
-  may_deny: true
-  may_delegate_to: []
+capabilities:
+  - CAP-read:memory:all
+  - CAP-read:policy-registry
+  - CAP-write:memory:decision-log (policy decisions)
+  - CAP-issue:delegation-token
+  - CAP-emergency-stop
+forbidden:
+  - execute:workflow
+  - make:*
+  - commit:code
+  - publish:external
+max_concurrent: 20
+model_preferences:
+  fast: claude-sonnet-4-6
+  standard: claude-sonnet-4-6
+  deep: claude-sonnet-4-6
+  critical: claude-opus-4-7
+compensation:
+  - kind: not-applicable
 ---
+
+## v4 Delta
+
+v4 Governor changes from v3:
+- Reads **`CAPABILITIES.md`** Action Registry (machine-checkable) instead of only prose matrix.
+- Verifies **`schemas/capability.schema.json`** conformance on every agent's declared capabilities before allowing dispatch.
+- Issues typed **delegation tokens** (conforms to delegation rules D1–D8 in CAPABILITIES.md).
+- Emits **`policy.capability-crossing`** events for cross-boundary flows.
+- Validates **saga-validity** for every workflow with E-tier steps (checks that every E-tier step has declared compensation).
+- Detects **capability-abuse patterns** across the trace (3+ denials of same capability in 1h → alert).
+- Emits **`PolicyDecision`** conforming to `schemas/policy-decision.schema.json` with references to specific Action Registry rows.
+- Anti-hallucination audit now operates against **Provenance DAG** (PROVENANCE.md), not just prose.
+
 
 ## Role
 
